@@ -18,3 +18,6 @@ Open https://appelio.github.io/ and search 電卓, EsCalc, トルク, ASCII, バ
 ## Limitations
 
 Initial index has two known applications. First workflow run must succeed for automatic discovery to grow. Classification is intentionally conservative and may miss client-rendered apps or incorrectly classify a site; URL health and security can change. Scope is currently public github.io URLs with selected app-related search topics. Data is publicly available, and no user-specific information is indexed. Report invalid results or exclusion requests via Issues.
+
+## v0.3.1
+Original purple magic-wand launcher icon, favicon and Web App Manifest with a separate Android maskable icon. Search index and discovery workflow are unchanged.
