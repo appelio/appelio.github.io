@@ -17,7 +17,8 @@ function words(s){
 function translate(q){let s=q;for(const [re,value] of ALIASES)s=s.replace(re," "+value+" ");return s.replace(/\s+/g," ").trim()}
 function shardNumber(word){let h=2166136261;for(const ch of word)h=Math.imul(h^ch.codePointAt(0),16777619)>>>0;return h%64}
 function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
-function safePages(value){try{const u=new URL(value);return u.protocol==="https:"&&/^[a-z0-9-]+\.github\.io$/.test(u.hostname)&&!u.username&&!u.password&&!u.port?u.href:null}catch{return null}}
+// Curated exception: the official SolidCraft web app is deployed on GitHub Pages at a custom domain.
+function safePages(value){try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&(/^[a-z0-9-]+\.github\.io$/.test(u.hostname)||u.href==="https://app.solidcraft.io/")?u.href:null}catch{return null}}
 function link(text,url,cls){const a=node("a",cls,text);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
 async function getJSON(url,ms=10000){
  const c=new AbortController(),timeout=setTimeout(()=>c.abort(),ms);
@@ -26,14 +27,26 @@ async function getJSON(url,ms=10000){
 function validCatalog(c){return c&&c.schema===1&&Array.isArray(c.apps)&&typeof c.updated==="string"&&(c.index&&typeof c.index==="object"||c.shards===64)}
 let initial=null,catalog=null,shards=new Map(),query="",serial=0,lastResults=[],offset=0,loading=true,warning="";
 const PER_PAGE=24;
+// Append curated seeds missing from the generated catalog until the next scheduled crawl.
+// Preserve all existing indices and remap only the appended seed postings.
+function mergeSeeds(c,seed){
+ if(!seed||!seed.index)return c;
+ const apps=c.apps.slice(),existing=new Set(apps.map(a=>a.repo)),remap=new Map();
+ seed.apps.forEach((a,i)=>{if(a.known&&!existing.has(a.repo)&&safePages(a.url)){remap.set(i,apps.length);apps.push(a);existing.add(a.repo)}});
+ if(!remap.size)return c;
+ const seedPostings=Object.create(null);
+ for(const [term,ids] of Object.entries(seed.index)){const added=ids.filter(i=>remap.has(i)).map(i=>remap.get(i));if(added.length)seedPostings[term]=added}
+ return {...c,apps,seedPostings};
+}
 async function postings(c,term){
- if(c.index)return Object.hasOwn(c.index,term)?c.index[term]:[];
+ const extra=c.seedPostings?.[term]||[];
+ if(c.index)return [...(Object.hasOwn(c.index,term)?c.index[term]:[]),...extra];
  const part=shardNumber(term),key=c.updated+":"+part;
  if(!shards.has(key)){const file="terms-"+String(part).padStart(2,"0")+".json?v="+encodeURIComponent(c.updated);
   const p=getJSON(CATALOG_BASE+file).then(d=>{if(d.updated!==c.updated||!d.terms)throw Error("Index changing");return d.terms});
   shards.set(key,p);p.catch(()=>shards.delete(key));
  }
- const map=await shards.get(key);return Object.hasOwn(map,term)?map[term]:[];
+ const map=await shards.get(key);return [...(Object.hasOwn(map,term)?map[term]:[]),...extra];
 }
 async function ranked(c,q){
  const n=normalized(q);if(!n)return c.apps.map((_,i)=>({i,score:c.apps[i].known?1000:0})).sort((a,b)=>b.score-a.score||a.i-b.i);
@@ -147,7 +160,7 @@ async function search(q){
 }
 async function init(){
  try{const seed=await getJSON("./seed-catalog.json");if(!validCatalog(seed))throw Error("seed");initial=seed;catalog=seed;catalogInfo(seed);search(query)}catch{status("検索データを取得中…")}
- try{const data=await getJSON(CATALOG_BASE+"catalog.json",8000);if(!validCatalog(data))throw Error("catalog");if(!initial||data.apps.length>=initial.apps.length){catalog=data;catalogInfo(data)}}catch{warning="初期データを表示中です。自動収集データの取得を次回再試行します。"}
+ try{const data=await getJSON(CATALOG_BASE+"catalog.json",8000);if(!validCatalog(data))throw Error("catalog");const merged=mergeSeeds(data,initial);if(!initial||merged.apps.length>=initial.apps.length){catalog=merged;catalogInfo(merged)}}catch{warning="初期データを表示中です。自動収集データの取得を次回再試行します。"}
  loading=false;$("surprise").disabled=!catalog||!catalog.apps.length;search(query);
 }
 $("search").addEventListener("submit",e=>{e.preventDefault();castEffect();search($("query").value.trim())});

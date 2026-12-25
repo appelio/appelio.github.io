@@ -17,10 +17,13 @@ Open https://appelio.github.io/ and search 電卓, EsCalc, トルク, ASCII, バ
 
 ## Limitations
 
-Initial index has two known applications. First workflow run must succeed for automatic discovery to grow. Classification is intentionally conservative and may miss client-rendered apps or incorrectly classify a site; URL health and security can change. Scope is currently public github.io URLs with selected app-related search topics. Data is publicly available, and no user-specific information is indexed. Report invalid results or exclusion requests via Issues.
+The initial index includes curated known applications. First workflow run must succeed for automatic discovery to grow. Classification is intentionally conservative and may miss client-rendered apps or incorrectly classify a site; URL health and security can change. Automatic discovery is scoped to public github.io URLs with selected app-related search topics; verified GitHub Pages custom domains may be curated individually. Data is publicly available, and no user-specific information is indexed. Report invalid results or exclusion requests via Issues.
 
 ## v0.3.1
 Original purple magic-wand launcher icon, favicon and Web App Manifest with a separate Android maskable icon. Search index and discovery workflow are unchanged.
 
 ## v0.4.0 — magical discovery
 Deep purple theme with a star field, golden search button, keyboard accessible category state, ephemeral sparkles on interaction, wand-cast and result reveal animations, and random app discovery from the shared catalog. Users can turn decorative effects off; reduced-motion preferences are respected. Indexing, collection schedule, and search ranking are unchanged.
+
+## v0.4.1 — curated SolidCraft listing
+SolidCraft is included as a curated app: its official `app.solidcraft.io` address is deployed by the `tangency-labs/solidcraft-app` GitHub Pages project. Automatic discovery remains restricted to `github.io`. Curated seeds missing from the generated index are merged in the browser until the next scheduled crawl.

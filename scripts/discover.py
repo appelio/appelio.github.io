@@ -20,7 +20,10 @@ SEEDS = {
    topics=["calculator","pwa","unit-converter"], keywords="電卓 計算機 音声電卓 escalc calculator math speaking multilingual 単位換算 converter バイク motorcycle 靴サイズ ASCII トルク 圧力"),
  "bikelogger/bikelogger.github.io": dict(name="BikeLogger", url="https://bikelogger.github.io/", icon="https://bikelogger.github.io/icon-web-192-v2.png",
    description="バイクのバンク角、速度、加速度、GPSの計測・記録、ナビゲーションと走行ログの確認。",
-   topics=["motorcycle","gps","pwa"], keywords="バイク バンク角 速度 加速度 GPS ナビ 走行ログ motorcycle bike logger bikelogger navigation 車 car")
+   topics=["motorcycle","gps","pwa"], keywords="バイク バンク角 速度 加速度 GPS ナビ 走行ログ motorcycle bike logger bikelogger navigation 車 car"),
+ "tangency-labs/solidcraft": dict(name="SolidCraft", url="https://app.solidcraft.io/", icon="",
+   description="ブラウザで使えるオープンソースのパラメトリック3D CAD。部品設計、アセンブリ、図面、STEP・FreeCADファイルの読み込みに対応。",
+   topics=["cad","3d-modeling","engineering"], keywords="solidcraft ソリッドクラフト ソリッド クラフト CAD 3D 3D CAD 三次元 CAD 3次元 機械設計 立体 3Dモデル モデリング パラメトリック CAD 設計 部品 アセンブリ 図面 STEP FreeCAD STL glTF 3Dプリンター browser web engineering parametric modeling mechanical design assembly drawing")
 }
 def now():
     return dt.datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00","Z")
