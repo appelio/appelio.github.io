@@ -59,7 +59,59 @@ async function ranked(c,q){
  });
  return [...scores].map(([i,score])=>({i,score})).sort((a,b)=>b.score-a.score||a.i-b.i);
 }
-function addCard(a){
+
+const motionMedia=window.matchMedia("(prefers-reduced-motion: reduce)");
+let motionEnabled=true;
+try{motionEnabled=localStorage.getItem("appelio-magic")!=="off"}catch{}
+function canAnimate(){return motionEnabled&&!motionMedia.matches}
+function updateMotion(){
+ document.body.classList.toggle("magic-on",canAnimate());
+ const b=$("motion-toggle");b.setAttribute("aria-pressed",String(motionEnabled));b.title=motionEnabled?"魔法の演出をオフ":"魔法の演出をオン";
+ if(!canAnimate()){$("magic-layer").replaceChildren();$("hero").classList.remove("casting")}
+}
+function burst(x,y,strength=10){
+ if(!canAnimate()||!Number.isFinite(x)||!Number.isFinite(y))return;
+ const layer=$("magic-layer");
+ while(layer.children.length>65)layer.firstElementChild.remove();
+ const colors=["#ffe3a0","#fff5d6","#d4a6ff","#edcbff"],symbols=["✦","✧","·","✦"];
+ for(let i=0;i<strength;i++){
+  const p=node("span","magic-particle",symbols[i%symbols.length]),angle=(i/strength)*Math.PI*2+Math.random()*.4,d=24+Math.random()*54;
+  p.style.setProperty("--x",x+"px");p.style.setProperty("--y",y+"px");
+  p.style.setProperty("--dx",Math.cos(angle)*d+"px");p.style.setProperty("--dy",Math.sin(angle)*d+"px");
+  p.style.setProperty("--rot",(Math.random()*150-75)+"deg");p.style.setProperty("--spark",colors[i%colors.length]);p.style.setProperty("--size",(8+Math.random()*12)+"px");
+  layer.append(p);setTimeout(()=>p.remove(),850);
+ }
+}
+function centerBurst(el,n=10){if(!el||!canAnimate())return;const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,n)}
+function castEffect(){
+ if(!canAnimate())return;
+ const hero=$("hero");hero.classList.remove("casting");void hero.offsetWidth;hero.classList.add("casting");
+ centerBurst(hero.querySelector(".hero-emblem"),15);
+ setTimeout(()=>hero.classList.remove("casting"),700);
+}
+function countGlow(){if(!canAnimate())return;const el=$("count");el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}
+function activeChip(q,surprise=false){
+ for(const b of $("chips").querySelectorAll("button[data-q]"))b.setAttribute("aria-pressed",String(!surprise&&normalized(b.dataset.q)===normalized(q)));
+ $("surprise").setAttribute("aria-pressed",String(surprise));
+}
+let lastRandomRepo="";
+function randomDiscover(){
+ if(loading||!catalog||!catalog.apps.length)return;
+ const candidates=catalog.apps.map((a,i)=>({a,i})).filter(({a})=>safePages(a.url)&&/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(a.repo||""));
+ if(!candidates.length){status("発見できるアプリがまだありません。");return}
+ const pool=candidates.length>1?candidates.filter(({a})=>a.repo!==lastRandomRepo):candidates;
+ const {a,i}=(pool.length?pool:candidates)[Math.floor(Math.random()*(pool.length||candidates.length))];
+ lastRandomRepo=a.repo;++serial;query="";$("query").value="";activeChip("",true);
+ $("heading").textContent="おまかせ発見";$("cards").replaceChildren();lastResults=[{i,score:0}];offset=0;
+ $("count").textContent="1 件 / 全 "+catalog.apps.length.toLocaleString("ja-JP")+" 件";
+ renderMore(catalog);status("気になるアプリを開いてみよう。");countGlow();castEffect();
+ const card=$("cards").firstElementChild;if(card){card.classList.add("chosen");card.scrollIntoView({behavior:canAnimate()?"smooth":"auto",block:"nearest"});if(canAnimate())setTimeout(()=>centerBurst(card,15),220)}
+}
+function markCard(card){
+ for(const c of $("cards").querySelectorAll(".chosen"))if(c!==card)c.classList.remove("chosen");
+ card.classList.add("chosen");
+}
+function addCard(a,delay=0){
  const url=safePages(a.url);if(!url||!/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(a.repo||""))return;
  const card=node("article","app"),icon=node("div","monogram",String(a.name||"?").slice(0,2).toUpperCase()),body=node("div");
  const iconURL=safePages(a.icon);if(iconURL&&new URL(iconURL).hostname===new URL(url).hostname){const img=node("img");img.src=iconURL;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>{icon.textContent=String(a.name||"?").slice(0,2).toUpperCase()};icon.replaceChildren(img)}
@@ -68,10 +120,10 @@ function addCard(a){
  const links=node("div","links");links.append(link("アプリを開く ↗",url,"launch"),link("ソース・README","https://github.com/"+a.repo));
  body.append(title,owner,desc,tags,links);
  if(a.excerpt){const details=node("div","readme");details.append(node("div","muted","README（原文抜粋）"),node("p",null,a.excerpt));body.append(details)}
- card.append(icon,body);$("cards").append(card);
+ card.append(icon,body);if(canAnimate()){card.classList.add("arrival");card.style.setProperty("--arrival",Math.min(delay,6)*35+"ms")}$("cards").append(card);
 }
 function renderMore(c){
- const end=Math.min(offset+PER_PAGE,lastResults.length);for(;offset<end;offset++)addCard(c.apps[lastResults[offset].i]);
+ const begin=offset,end=Math.min(offset+PER_PAGE,lastResults.length);for(;offset<end;offset++)addCard(c.apps[lastResults[offset].i],offset-begin);
  $("more").hidden=offset>=lastResults.length;$("more").textContent="さらに表示";
 }
 function status(message){$("status").textContent=message}
@@ -80,13 +132,13 @@ function catalogInfo(c){
  $("catalog-info").textContent="収集済み "+c.apps.length.toLocaleString("ja-JP")+" 件"+(date?" · 更新 "+date:"")+(c.scanned?" · "+c.scanned.toLocaleString("ja-JP")+" リポジトリ確認":"");
 }
 async function search(q){
- query=q;const id=++serial;const c=catalog;$("heading").textContent=q?"検索結果："+q:"Webアプリ";$("more").hidden=true;
+ query=q;activeChip(q);const id=++serial;const c=catalog;$("heading").textContent=q?"検索結果："+q:"Webアプリ";$("more").hidden=true;
  if(!c){status("検索データを読み込み中…");return}
  status("索引を検索中…");
  try{
   const results=await ranked(c,q);if(id!==serial)return;
   lastResults=results;offset=0;$("cards").replaceChildren();$("count").textContent=results.length.toLocaleString("ja-JP")+" 件 / 全 "+c.apps.length.toLocaleString("ja-JP")+" 件";
-  renderMore(c);status(results.length?(loading?"新しい収集データを確認中…":warning):"収集済みアプリには該当するものがありません。"+(warning?" "+warning:""));
+  renderMore(c);countGlow();status(results.length?(loading?"新しい収集データを確認中…":warning):"収集済みアプリには該当するものがありません。"+(warning?" "+warning:""));
  }catch(e){
   if(id!==serial)return;
   if(initial&&c!==initial){catalog=initial;warning="索引の更新中です。初期データを表示しています。";catalogInfo(initial);search(q)}
@@ -96,10 +148,19 @@ async function search(q){
 async function init(){
  try{const seed=await getJSON("./seed-catalog.json");if(!validCatalog(seed))throw Error("seed");initial=seed;catalog=seed;catalogInfo(seed);search(query)}catch{status("検索データを取得中…")}
  try{const data=await getJSON(CATALOG_BASE+"catalog.json",8000);if(!validCatalog(data))throw Error("catalog");if(!initial||data.apps.length>=initial.apps.length){catalog=data;catalogInfo(data)}}catch{warning="初期データを表示中です。自動収集データの取得を次回再試行します。"}
- loading=false;search(query);
+ loading=false;$("surprise").disabled=!catalog||!catalog.apps.length;search(query);
 }
-$("search").addEventListener("submit",e=>{e.preventDefault();search($("query").value.trim())});
-$("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(b){$("query").value=b.dataset.q;search(b.dataset.q)}});
+$("search").addEventListener("submit",e=>{e.preventDefault();castEffect();search($("query").value.trim())});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(b){$("query").value=b.dataset.q;castEffect();search(b.dataset.q)}});
 $("more").addEventListener("click",()=>{if(catalog)renderMore(catalog)});
-init();
+$("surprise").addEventListener("click",randomDiscover);
+$("motion-toggle").addEventListener("click",()=>{motionEnabled=!motionEnabled;try{localStorage.setItem("appelio-magic",motionEnabled?"on":"off")}catch{}updateMotion()});
+motionMedia.addEventListener?.("change",updateMotion);
+document.addEventListener("click",e=>{
+ const target=e.target.closest?.("button:not(:disabled),a,input,.app");if(!target)return;
+ const card=target.closest(".app");if(card)markCard(card);
+ if(!canAnimate())return;
+ if(e.detail===0)centerBurst(target,9);else burst(e.clientX,e.clientY,target.id==="surprise"?16:9);
+});
+updateMotion();init();
 

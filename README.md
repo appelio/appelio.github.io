@@ -21,3 +21,6 @@ Initial index has two known applications. First workflow run must succeed for au
 
 ## v0.3.1
 Original purple magic-wand launcher icon, favicon and Web App Manifest with a separate Android maskable icon. Search index and discovery workflow are unchanged.
+
+## v0.4.0 — magical discovery
+Deep purple theme with a star field, golden search button, keyboard accessible category state, ephemeral sparkles on interaction, wand-cast and result reveal animations, and random app discovery from the shared catalog. Users can turn decorative effects off; reduced-motion preferences are respected. Indexing, collection schedule, and search ranking are unchanged.
