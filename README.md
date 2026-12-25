@@ -1,34 +1,20 @@
 # Appelio
 
-Discover hidden web apps. A no-registration, no-ad web app discovery project.
+Discover hidden web apps. A no-registration, no-ad search portal for public GitHub Pages web apps.
 
-## v0.1 — live discovery prototype
+## v0.3.0 — shared search index
 
-- Search public GitHub repositories from your browser.
-- Automatically list GitHub Pages URL candidates derived from explicit homepages or the repository's `has_pages` flag.
-- Read repository descriptions and short, plain-text README excerpts. The first five results load excerpts automatically; others load on demand.
-- Open the app or its original GitHub repository. No account or API token is required.
-- No server, external analytics, ads or stored user data. GitHub itself may log requests.
+- The browser searches the precomputed catalog; no GitHub REST API calls from the browser. The initial EsCalc and BikeLogger catalog uses terms extracted from their READMEs, not just the description excerpt.
+- The catalog branch holds a public generated catalog, app-level indexing records, crawl checkpoints, and 64 sharded inverted-index files. The browser reads static files from raw.githubusercontent.com and falls back to the deployed seed-catalog.json if the shared index cannot be loaded.
+- The scheduled workflow discovers up to four GitHub search result pages and checks up to 25 candidate deployments per run, stopping at a five-minute processing budget; runs every six hours and can be started manually under Actions. It uses the built-in GITHUB_TOKEN in the workflow only, never a token in the web app. It preserves previous data on GitHub API limits.
+- Candidate searches rotate topic/date partitions and split crowded date ranges; only HTTPS github.io pages with interactive HTML evidence are accepted. The public catalog is not a comprehensive inventory or a safety guarantee.
+- Each app has a description, a short README excerpt, topics, URL, and an optional same-host icon. Searchable terms are extracted across up to 512 KiB of README content; Japanese/CJK bigrams and normalized Latin tokens are indexed. English synonyms are provided for common Japanese queries. The full README is not republished.
+- GitHub Pages still deploys from main. Workflow-generated files use a separate catalog branch, so a workflow push does not require a new Pages deployment. Data uses static file fetches, subject to static delivery quotas rather than per-search REST API limits.
 
-## Publish
+## Test
 
-Settings → Pages → Deploy from a branch → main → / (root) → Save.
-Open https://appelio.github.io/ when deployment finishes.
+Open https://appelio.github.io/ and search 電卓, EsCalc, トルク, ASCII, バンク角. Check the catalog count and last update. Use Actions → Discover web apps → Run workflow to collect another batch if desired.
 
-## Limits
+## Limitations
 
-These are candidates, not verified working or installable applications. Documentation, templates, and demos can be included, and not all web apps will be found. The site checks a bounded number of GitHub API results at a time and offers pagination. GitHub unauthenticated rate limits apply. It does not execute third-party app code nor display README HTML. README snippets are not translations or AI summaries. Report invalid results or exclusion requests via Issues.
-
-## Next steps
-
-- Offline/scheduled discovery index, URL verification and policy-aware crawl.
-- Distinguish tools, games, documentation and demos using available metadata and manifests.
-- App icons where available and permitted, language and installation information.
-- Confirm discovery of BikeLogger; EsCalc and the motorcycle comparison app once deployed.
-
-## v0.2.0 — app-focused discovery
-
-- Includes the known EsCalc and BikeLogger public apps immediately with their current icons and Japanese search terms. No developer sign-up for other apps: live GitHub search continues automatically.
-- Translates common Japanese search terms to English, then searches names/descriptions, app topics, and README text. Exact matches get priority.
-- Requires a GitHub Pages URL candidate plus source-level interactive HTML evidence (e.g. a manifest or app controls and JavaScript); filters common docs, SDKs, templates and libraries. Reads raw source as text without executing it, up to 12 candidates per batch. This is conservative and can miss apps built from other paths or deployments. Neither source evidence nor a URL proves that a deployment currently runs or is safe.
-- README excerpts remain available on demand. Browser-only, no registration or external analytics. Existing GitHub API limits still apply.
+Initial index has two known applications. First workflow run must succeed for automatic discovery to grow. Classification is intentionally conservative and may miss client-rendered apps or incorrectly classify a site; URL health and security can change. Scope is currently public github.io URLs with selected app-related search topics. Data is publicly available, and no user-specific information is indexed. Report invalid results or exclusion requests via Issues.

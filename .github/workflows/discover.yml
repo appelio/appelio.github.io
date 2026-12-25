@@ -1,0 +1,45 @@
+name: Discover web apps
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/discover.yml'
+      - 'scripts/discover.py'
+permissions:
+  contents: write
+concurrency:
+  group: appelio-catalog
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout discovery code
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: source
+          persist-credentials: false
+      - name: Checkout shared index
+        uses: actions/checkout@v4
+        with:
+          ref: catalog
+          path: data
+      - name: Discover and index
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 source/scripts/discover.py --data data
+      - name: Publish updated index
+        working-directory: data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add catalog.json entries.json crawl-state.json terms-*.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update Appelio search index'
+            git push origin HEAD:catalog
+          fi
