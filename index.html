@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Discover hidden web apps on GitHub Pages."><meta name="color-scheme" content="light dark">
+<title>Appelio — Webアプリ検索</title>
+<style>
+:root{color-scheme:light;--bg:#f7f6fb;--paper:#fff;--ink:#242331;--muted:#626277;--line:#e0deea;--brand:#6046b5;--soft:#eee9fb;--err:#ad3939}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}header,main,footer{max-width:880px;margin:auto;padding:0 20px}header{display:flex;align-items:center;justify-content:space-between;padding-top:18px}a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.6}.brand{font-size:22px;font-weight:800;letter-spacing:-1px}.hero{text-align:center;padding:48px 0 22px}.hero h1{font-size:clamp(40px,8vw,64px);letter-spacing:-3px;line-height:1.15;margin:0;color:var(--brand)}.hero p{margin:8px 0 23px;color:var(--muted)}form{display:flex;gap:8px;max-width:680px;margin:auto}input{flex:1;min-width:0;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:14px 18px;border-radius:14px;outline-offset:3px}.primary{border:0;color:white;background:var(--brand);padding:12px 22px;border-radius:12px;font-weight:700}.chips{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:15px}.chip,.secondary{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:7px 13px;border-radius:99px}.chip:hover,.secondary:hover{background:var(--soft)}.summary{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 12px}.summary h2{font-size:19px;margin:0}.muted{color:var(--muted);font-size:14px}.status{font-size:14px;min-height:24px;color:var(--muted)}.status.error{color:var(--err)}.cards{display:grid;gap:10px}.app{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:17px;display:grid;grid-template-columns:48px 1fr;gap:12px}.monogram{height:48px;width:48px;border-radius:12px;background:var(--soft);color:var(--brand);font-weight:800;font-size:21px;display:grid;place-items:center}.app h3{font-size:18px;margin:0;overflow-wrap:anywhere}.owner{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.desc{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}.tags{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0}.tag{font-size:12px;background:var(--soft);color:var(--brand);border-radius:5px;padding:2px 6px}.links{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px}.launch{font-weight:700}.readme{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.readme p{font-size:14px;margin:5px 0;color:var(--muted)}.readme button{font-size:13px}.more{text-align:center;padding:20px}.more button{min-width:200px}footer{margin-top:10px;padding-bottom:35px;color:var(--muted);font-size:13px}footer p{margin:8px 0}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:3px}@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#171620;--paper:#22212e;--ink:#f2effa;--muted:#b1aec3;--line:#3b384b;--brand:#b9a5ff;--soft:#353049;--err:#ff9999}.primary{background:#7356cf}}@media(max-width:480px){.hero{padding-top:33px}header,main,footer{padding-left:14px;padding-right:14px}form input{padding-left:12px}.primary{padding:12px 16px}.app{padding:12px;grid-template-columns:40px 1fr;gap:10px}.monogram{width:40px;height:40px}.summary{align-items:start}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./">Appelio</a><a href="https://github.com/appelio/appelio.github.io" target="_blank" rel="noopener noreferrer">GitHub</a></header>
+<main>
+<section class="hero"><h1>Appelio</h1><p>世界中のWebアプリを見つけよう。</p>
+<form id="search"><input id="query" type="search" maxlength="100" placeholder="電卓、バイク、画像編集、ゲーム…" aria-label="Webアプリ検索"><button class="primary" id="submit" type="submit">検索</button></form>
+<div class="chips" id="chips"><button class="chip" data-q="">すべて</button><button class="chip" data-q="calculator">電卓</button><button class="chip" data-q="motorcycle">バイク</button><button class="chip" data-q="image editor">画像</button><button class="chip" data-q="game">ゲーム</button><button class="chip" data-q="engineering">技術</button></div></section>
+<div class="summary"><h2 id="heading">Webアプリ候補</h2><span id="count" class="muted"></span></div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<section id="cards" class="cards" aria-label="検索結果"></section>
+<div class="more"><button id="more" class="secondary" hidden>次の候補を検索</button></div>
+</main>
+<footer><p>GitHubの公開リポジトリを検索します。登録・広告なし。</p><p>試作版：公開URL候補を表示しています。動作・安全性・インストール可否は未確認です。READMEは原文の短い抜粋です。GitHub APIの利用制限が適用されます。</p><p><a href="https://github.com/appelio/appelio.github.io/issues" target="_blank" rel="noopener noreferrer">問題・掲載除外の報告</a></p></footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), api="https://api.github.com", cache=new Map(), seen=new Set();
+const defaults=["topic:pwa","topic:web-app","topic:progressive-web-app","topic:webapp"];
+let state={id:0,q:"",queries:[],index:0,page:1,busy:false,done:false,found:0,scanned:0}, controller;
+function pageUrl(r){
+ if(!r||!r.owner||!r.owner.login||!r.name||r.private||r.archived||r.fork)return null;
+ const owner=r.owner.login.toLowerCase();
+ if(!/^[a-z0-9-]+$/.test(owner)||!/^[a-z0-9_.-]+$/i.test(r.name))return null;
+ if(r.homepage){try{const u=new URL(/^https?:\/\//i.test(r.homepage)?r.homepage:"https://"+r.homepage);if(u.protocol==="https:"&&u.hostname===owner+".github.io"&&!u.username&&!u.password&&!u.port)return {url:u.href,kind:"公開URL記載あり"};}catch{}}
+ if(r.has_pages===true)return {url:"https://"+owner+".github.io/"+(r.name.toLowerCase()===owner+".github.io"?"":encodeURIComponent(r.name)+"/"),kind:"Pages URL推定"};
+ return null;
+}
+function readmeSnippet(raw){
+ let s=raw.replace(/<!--[\s\S]*?-->/g," ").replace(/\x60\x60\x60[\s\S]*?\x60\x60\x60/g," ").replace(/!\[[^\]]*\]\([^)]*\)/g," ").replace(/\[([^\]]+)\]\([^)]*\)/g,"$1").replace(/<[^>]*>/g," ").replace(/https?:\/\/\S+/g," ");
+ const lines=s.split(/\r?\n/).map(x=>x.trim()).filter(x=>x.length>=35&&!/^(#|\||>|[-*]\s|\[|!|\x60|\s*\d+\.)/.test(x)&&!/(npm install|git clone|build status|license badge)/i.test(x));
+ let out=lines.slice(0,2).join(" ").replace(/[*_~\x60]/g,"").replace(/\s+/g," ").trim(); return out.length>180?out.slice(0,177)+"…":out;
+}
+function link(text,url,cls){const a=document.createElement("a");a.textContent=text;a.href=url;a.target="_blank";a.rel="noopener noreferrer";if(cls)a.className=cls;return a}
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function setStatus(msg,error=false){$("status").textContent=msg;$("status").className="status"+(error?" error":"")}
+async function json(url,signal){const response=await fetch(url,{signal,headers:{Accept:"application/vnd.github+json"}});if(!response.ok){if(response.status===403||response.status===429)throw Error("GitHub APIの利用制限に達しました。時間をおいて再試行してください。");throw Error("GitHub API: HTTP "+response.status)}return response.json()}
+async function readme(r,el,button,signal){
+ if(button.disabled)return;button.disabled=true;button.textContent="取得中…";
+ try{let info=cache.get(r.full_name);if(!info){const data=await json(api+"/repos/"+r.full_name+"/readme",signal);if(data.encoding!=="base64"||typeof data.content!=="string")throw Error("README形式に未対応");const raw=new TextDecoder().decode(Uint8Array.from(atob(data.content.replace(/\s/g,"")),c=>c.charCodeAt(0)));info=readmeSnippet(raw)||"説明文を自動抽出できませんでした。";cache.set(r.full_name,info)}
+ el.textContent=info;button.hidden=true;
+ }catch(e){if(e.name!=="AbortError"){el.textContent="READMEを取得できませんでした。元のリポジトリをご確認ください。";button.disabled=false;button.textContent="再取得"}}
+}
+function addCard(r,p,auto,signal){
+ const article=node("article","app"),icon=node("div","monogram",r.name.slice(0,2).toUpperCase()),body=node("div");
+ const title=node("h3",null,r.name.replace(/[-_]/g," ")); const owner=node("div","owner",r.full_name);
+ const desc=node("p","desc",r.description||"リポジトリの説明なし");
+ const tags=node("div","tags");tags.append(node("span","tag",p.kind));for(const t of (r.topics||[]).slice(0,3))tags.append(node("span","tag",t));
+ const links=node("div","links");links.append(link("アプリを開く ↗",p.url,"launch"),link("ソース・README","https://github.com/"+r.full_name));
+ const details=node("div","readme"),label=node("div","muted","README（原文抜粋）"),excerpt=node("p",null,""),button=node("button","secondary","READMEを確認");button.type="button";button.addEventListener("click",()=>readme(r,excerpt,button,signal));details.append(label,excerpt,button);
+ body.append(title,owner,desc,tags,links,details);article.append(icon,body);$("cards").append(article);if(auto)readme(r,excerpt,button,signal);
+}
+function parseQuery(q){const clean=q.replace(/[^\p{L}\p{N} ._-]/gu," ").replace(/\s+/g," ").trim();return clean?[clean+" in:name,description,readme"]:defaults.slice()}
+async function batch(){
+ const s=state;if(s.busy||s.done)return;s.busy=true;$("more").disabled=true;$("submit").disabled=true;setStatus("GitHubから検索中…");
+ try{
+ const qualifier=s.queries[s.index]+" is:public archived:false fork:false";
+ const params=new URLSearchParams({q:qualifier,per_page:"100",page:String(s.page)});
+ const data=await json(api+"/search/repositories?"+params,controller.signal);
+ if(s!==state)return;
+ const repos=data.items||[];let added=0;s.scanned+=repos.length;
+ for(const r of repos){const p=pageUrl(r);if(!p||seen.has(r.full_name)||r.full_name==="appelio/appelio.github.io")continue;seen.add(r.full_name);addCard(r,p,s.found<5,controller.signal);s.found++;added++}
+ if(repos.length<100||s.page>=10||s.page*100>=Math.min(data.total_count||0,1000)){s.index++;s.page=1}else{s.page++}
+ s.done=s.index>=s.queries.length;
+ $("count").textContent=s.found+" 件 / "+s.scanned+" 件確認";
+ setStatus(added?s.done?"検索完了（検索範囲内）。":"":s.done?"この検索範囲には追加候補がありません。":"このページには候補がありません。次の候補を検索できます。");
+ $("more").hidden=s.done;
+ }catch(e){if(s===state&&e.name!=="AbortError"){setStatus(e.message,true);$("more").hidden=false}}
+ finally{if(s===state){s.busy=false;$("more").disabled=false;$("submit").disabled=false}}
+}
+function start(q){if(controller)controller.abort();controller=new AbortController();seen.clear();$("cards").replaceChildren();$("count").textContent="";$("more").hidden=true;state={id:state.id+1,q,queries:parseQuery(q),index:0,page:1,busy:false,done:false,found:0,scanned:0};$("heading").textContent=q?"検索結果："+q:"Webアプリ候補";batch()}
+$("search").addEventListener("submit",e=>{e.preventDefault();start($("query").value.trim())});$("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(b){$("query").value=b.dataset.q;start(b.dataset.q)}});$("more").addEventListener("click",batch);start("");
+</script></body></html>
