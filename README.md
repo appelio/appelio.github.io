@@ -27,3 +27,39 @@ Deep purple theme with a star field, golden search button, keyboard accessible c
 
 ## v0.4.1 — curated SolidCraft listing
 SolidCraft is included as a curated app: its official `app.solidcraft.io` address is deployed by the `tangency-labs/solidcraft-app` GitHub Pages project. Automatic discovery remains restricted to `github.io`. Curated seeds missing from the generated index are merged in the browser until the next scheduled crawl.
+
+
+## SEO and static discovery pages
+
+The homepage retains the existing search interface and catalog behavior. A separate
+static build adds a Japanese directory at `/apps/`, an English directory at
+`/en/apps/`, and stable app detail URLs based on the GitHub owner and repository
+(`/apps/<owner>/<repository>/`). The three curated apps have translated English
+detail pages and reciprocal hreflang links; other apps retain the original publisher
+description rather than inventing translations. Brief README excerpts are attributed
+and full READMEs are not copied. Thin descriptions are kept accessible but excluded
+from the sitemap and marked noindex. The build generates canonical URLs, robots.txt,
+and a sitemap (split at scale), without paid APIs or credentials.
+
+### Enable automatic publishing (one-time setup)
+
+1. Open repository Settings → Pages → Build and deployment → Source.
+2. Select **GitHub Actions** instead of Deploy from a branch.
+3. In Actions, run **Publish Appelio with SEO** from main. Subsequent pushes
+   to main and successful Discover web apps runs rebuild and publish the static
+   pages from the latest catalog. The existing Discover workflow still owns
+   the catalog branch and keeps its six-hour schedule.
+4. When the deployment is green, open https://appelio.github.io/sitemap.xml
+   and https://appelio.github.io/robots.txt. Google Search Console: register the
+   URL-prefix property https://appelio.github.io/ and submit sitemap.xml after
+   verifying site ownership. Search ranking and indexing are not guaranteed.
+
+The main branch is still usable for the original branch-source deployment before
+the switch. Generated directory pages are served only after the new Actions
+deployment succeeds. The publish workflow does not write to main or catalog.
+
+Local validation:
+```sh
+python3 scripts/build_seo.py --catalog seed-catalog.json --out /tmp/appelio-site
+python3 scripts/test_seo.py /tmp/appelio-site
+```
