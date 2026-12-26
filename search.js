@@ -27,6 +27,41 @@ async function getJSON(url,ms=10000){
 function validCatalog(c){return c&&c.schema===1&&Array.isArray(c.apps)&&typeof c.updated==="string"&&(c.index&&typeof c.index==="object"||c.shards===64)}
 let initial=null,catalog=null,shards=new Map(),query="",serial=0,lastResults=[],offset=0,loading=true,warning="";
 const PER_PAGE=24;
+let translations=Object.create(null);
+const TRANSLATION_CHOICES=new Set(["auto","ja","en","original"]);
+let translationLanguage="auto";
+try{const saved=localStorage.getItem("appelio-translation-language");if(TRANSLATION_CHOICES.has(saved))translationLanguage=saved}catch{}
+function targetLanguage(){return translationLanguage==="auto"?(navigator.language?.toLowerCase().startsWith("ja")?"ja":"en"):translationLanguage}
+function recordFor(a,field){
+ const key=String(a.repo||"").toLowerCase(),fields=Object.hasOwn(translations,key)?translations[key]:null;
+ const r=fields&&Object.hasOwn(fields,field)?fields[field]:null;
+ return r&&r.original===a[field]?r:null;
+}
+function fieldText(a,field,lang=targetLanguage()){
+ const r=recordFor(a,field),raw=String(a[field]||"");
+ const t=r&&["ja","en"].includes(lang)&&Object.hasOwn(r,lang)&&typeof r[lang]==="string"&&r[lang].length<=2400?r[lang]:null;
+ return {value:t||raw,translated:!!t&&t!==raw,source:r?.source||"",lang:t&&t!==raw?lang:(r?.source||"")};
+}
+function translatedSearchText(a){
+ return ["description","excerpt"].flatMap(field=>["ja","en"].map(lang=>fieldText(a,field,lang))).filter(x=>x.translated).map(x=>x.value).join(" ");
+}
+function acceptTranslations(data){
+ if(data?.schema!==1||!data.apps||typeof data.apps!=="object"||Array.isArray(data.apps))return false;
+ translations=data.apps;return true;
+}
+function applyLanguage(nodeValue,info){
+ if(/^[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(info.lang))nodeValue.lang=info.lang;
+}
+function labelTranslation(info){
+ return targetLanguage()==="en"?"Machine translation · "+info.source:"自動翻訳"+(info.source?" · "+info.source:"");
+}
+function translationBlock(parent,info,original){
+ if(!info.translated)return;
+ const note=node("details","translation-label"),summary=node("summary",null,labelTranslation(info)+" / "+(targetLanguage()==="en"?"Original":"原文"));
+ const text=node("p",null,original);if(/^[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(info.source))text.lang=info.source;
+ note.append(summary,text);parent.append(note);
+}
+
 // Append curated seeds missing from the generated catalog until the next scheduled crawl.
 // Preserve all existing indices and remap only the appended seed postings.
 function mergeSeeds(c,seed){
@@ -60,13 +95,15 @@ async function ranked(c,q){
  }
  // Name and description matches also find partial app names without a full token match.
  c.apps.forEach((a,i)=>{
-  const name=normalized(a.name),repo=normalized(a.repo),desc=normalized(a.description),hay=[name,repo,desc,normalized((a.topics||[]).join(" "))].join(" ");
+  const name=normalized(a.name),repo=normalized(a.repo),desc=normalized(a.description),translated=normalized(translatedSearchText(a)),hay=[name,repo,desc,normalized((a.topics||[]).join(" ")),translated].join(" ");
+  const translatedWords=translated?new Set(words(translated)):null;
   let s=scores.get(i)||0;
   for(const v of variants){
    if(!v)continue;
    if(name===v||repo===v||repo.split("/")[0]===v)s=Math.max(s,150);
    else if(name.includes(v)||repo.includes(v))s=Math.max(s,75);
    else if(hay.includes(v))s=Math.max(s,35);
+   else if(translatedWords){const tokens=words(v);if(tokens.length&&tokens.every(t=>translatedWords.has(t)))s=Math.max(s,15+tokens.length*2)}
   }
   if(s)scores.set(i,s+(a.known?4:0));
  });
@@ -128,11 +165,12 @@ function addCard(a,delay=0){
  const url=safePages(a.url);if(!url||!/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(a.repo||""))return;
  const card=node("article","app"),icon=node("div","monogram",String(a.name||"?").slice(0,2).toUpperCase()),body=node("div");
  const iconURL=safePages(a.icon);if(iconURL&&new URL(iconURL).hostname===new URL(url).hostname){const img=node("img");img.src=iconURL;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>{icon.textContent=String(a.name||"?").slice(0,2).toUpperCase()};icon.replaceChildren(img)}
- const title=node("h3",null,a.name),owner=node("div","owner",a.repo),desc=node("p","desc",a.description||"説明なし"),tags=node("div","tags");
+ const descInfo=fieldText(a,"description"),excerptInfo=fieldText(a,"excerpt");
+ const title=node("h3",null,a.name),owner=node("div","owner",a.repo),desc=node("p","desc",descInfo.value||"説明なし"),tags=node("div","tags");applyLanguage(desc,descInfo);
  tags.append(node("span","tag confirmed",a.known?"公開アプリ":"公開画面確認済み"));for(const t of (a.topics||[]).slice(0,3))tags.append(node("span","tag",t));
  const links=node("div","links");links.append(link("アプリを開く ↗",url,"launch"),link("ソース・README","https://github.com/"+a.repo));
- body.append(title,owner,desc,tags,links);
- if(a.excerpt){const details=node("div","readme");details.append(node("div","muted","README（原文抜粋）"),node("p",null,a.excerpt));body.append(details)}
+ body.append(title,owner,desc);translationBlock(body,descInfo,a.description);body.append(tags,links);
+ if(a.excerpt){const details=node("div","readme"),excerpt=node("p",null,excerptInfo.value);applyLanguage(excerpt,excerptInfo);details.append(node("div","muted",excerptInfo.translated?"README":"README（原文抜粋）"),excerpt);translationBlock(details,excerptInfo,a.excerpt);body.append(details)}
  card.append(icon,body);if(canAnimate()){card.classList.add("arrival");card.style.setProperty("--arrival",Math.min(delay,6)*35+"ms")}$("cards").append(card);
 }
 function renderMore(c){
@@ -159,10 +197,18 @@ async function search(q){
  }
 }
 async function init(){
+ const translationLoad=getJSON(CATALOG_BASE+"translations.json",8000).then(acceptTranslations).catch(()=>false);
  try{const seed=await getJSON("./seed-catalog.json");if(!validCatalog(seed))throw Error("seed");initial=seed;catalog=seed;catalogInfo(seed);search(query)}catch{status("検索データを取得中…")}
  try{const data=await getJSON(CATALOG_BASE+"catalog.json",8000);if(!validCatalog(data))throw Error("catalog");const merged=mergeSeeds(data,initial);if(!initial||merged.apps.length>=initial.apps.length){catalog=merged;catalogInfo(merged)}}catch{warning="初期データを表示中です。自動収集データの取得を次回再試行します。"}
  loading=false;$("surprise").disabled=!catalog||!catalog.apps.length;search(query);
+ translationLoad.then(loaded=>{if(!loaded||!catalog)return;if($("surprise").getAttribute("aria-pressed")==="true"&&lastResults.length){$("cards").replaceChildren();offset=0;renderMore(catalog)}else search(query)});
 }
+$("translation-language").value=translationLanguage;
+$("translation-language").addEventListener("change",()=>{
+ const value=$("translation-language").value;if(!TRANSLATION_CHOICES.has(value))return;
+ translationLanguage=value;try{localStorage.setItem("appelio-translation-language",value)}catch{}
+ if(catalog&&$("surprise").getAttribute("aria-pressed")==="true"&&lastResults.length){$("cards").replaceChildren();offset=0;renderMore(catalog)}else search(query);
+});
 $("search").addEventListener("submit",e=>{e.preventDefault();castEffect();search($("query").value.trim())});
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(b){$("query").value=b.dataset.q;castEffect();search(b.dataset.q)}});
 $("more").addEventListener("click",()=>{if(catalog)renderMore(catalog)});
@@ -176,4 +222,5 @@ document.addEventListener("click",e=>{
  if(e.detail===0)centerBurst(target,9);else burst(e.clientX,e.clientY,target.id==="surprise"?16:9);
 });
 updateMotion();init();
+
 

@@ -1,0 +1,74 @@
+name: Translate app catalog
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/translate.yml'
+      - 'scripts/translate_catalog.py'
+      - 'scripts/test_translation.py'
+      - 'scripts/test_translation_search.cjs'
+      - 'search.js'
+  workflow_run:
+    workflows: ["Discover web apps"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+concurrency:
+  group: appelio-catalog
+  cancel-in-progress: false
+jobs:
+  translate:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: catalog
+          path: data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test incremental cache
+        run: |
+          python3 source/scripts/test_translation.py
+          node source/scripts/test_translation_search.cjs
+      - name: Cache date
+        id: cache-date
+        run: echo "day=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.local/share/argos-translate
+            ~/.cache/argos-translate
+            ~/stanza_resources
+          key: appelio-argos-v1-${{ runner.os }}-${{ steps.cache-date.outputs.day }}
+          restore-keys: |
+            appelio-argos-v1-${{ runner.os }}-
+      - name: Install offline translation engine
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install argostranslate==1.11.0 langdetect==1.0.9
+      - name: Translate new or changed descriptions
+        env:
+          ARGOS_DEVICE_TYPE: cpu
+          OMP_NUM_THREADS: '2'
+        run: python3 source/scripts/translate_catalog.py --catalog data/catalog.json --output data/translations.json
+      - name: Publish translation cache
+        working-directory: data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add translations.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update Appelio translation cache'
+            git push origin HEAD:catalog
+          fi

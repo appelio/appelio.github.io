@@ -63,3 +63,32 @@ Local validation:
 python3 scripts/build_seo.py --catalog seed-catalog.json --out /tmp/appelio-site
 python3 scripts/test_seo.py /tmp/appelio-site
 ```
+
+
+## v0.4.2 — experimental description translation
+
+The search page has a description language selector (Auto, Japanese, English,
+Original). Auto uses Japanese for Japanese browser settings and English for other
+settings. The existing UI remains Japanese; app titles, links and topics remain
+as supplied. Machine-translated descriptions and README excerpts have a
+per-field control to reveal the original. Search also matches the cached
+Japanese and English translations, irrespective of the display choice.
+
+The separate **Translate app catalog** workflow runs after successful discovery,
+on relevant code pushes, or manually. It downloads open-source Argos Translate
+models and runs CPU translation with language detection; it uses no paid
+translation API or browser token. It saves short translated fields to
+`catalog/translations.json` under the existing catalog-branch concurrency lock.
+Each run attempts up to 24 new/changed apps; pending apps are processed on later
+runs, without re-translating successful unchanged fields. Unsupported language
+directions and errors fall back to the original. The search page loads the
+cache independently, so an unavailable cache does not block normal search.
+The source text is matched exactly before using a translation to prevent stale
+descriptions. Model availability, translation quality and detection accuracy
+vary. Static SEO pages are unchanged in this experimental release.
+
+Tests:
+```sh
+python3 scripts/test_translation.py
+node scripts/test_translation_search.cjs
+```
