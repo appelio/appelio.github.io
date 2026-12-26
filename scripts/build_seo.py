@@ -175,7 +175,7 @@ def build(out, catalog, seed):
             put(out, primary, detail(a, lang, primary, {}))
             if indexable(a):
                 entries[primary] = {}
-    # Copy the existing interactive application unchanged except for one footer navigation link.
+    # Copy the existing interactive application without changing its search code.
     for name in ("index.html", "search.js", "seed-catalog.json", "manifest.webmanifest",
                  "appelio-icon-192.png", "appelio-icon-512.png", "appelio-maskable-512.png"):
         shutil.copyfile(ROOT / name, out / name)
@@ -183,8 +183,6 @@ def build(out, catalog, seed):
     for verification in ROOT.glob("google*.html"):
         if re.fullmatch(r"google[a-f0-9]+\.html", verification.name):
             shutil.copyfile(verification, out / verification.name)
-    home = out / "index.html"
-    home.write_text(home.read_text(encoding="utf-8").replace("</footer>", '<p><a href="/apps/">Webアプリ一覧</a> · <a href="/en/apps/" hreflang="en">English directory</a></p></footer>', 1), encoding="utf-8")
     put(out, "/seo.css", CSS)
     put(out, "/robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
     put(out, "/.nojekyll", "")
