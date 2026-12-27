@@ -3,7 +3,7 @@
 import argparse
 import datetime as dt
 import json
-import os
+from collections import OrderedDict
 import re
 import time
 from pathlib import Path
@@ -11,7 +11,7 @@ from pathlib import Path
 TARGETS = ("ja", "en")
 FIELDS = ("description", "excerpt")
 SCHEMA = 1
-ENGINE_REVISION = "argos-1.11-short-text-v1"
+ENGINE_REVISION = "argos-ctranslate2-short-text-v1"
 REPO = re.compile(r"[a-z0-9-]+/[a-z0-9_.-]+", re.I | re.ASCII)
 # Explicit language aliases; Argos generally uses two-letter codes.
 ALIASES = {"zh-cn": "zh", "zh-tw": "zt", "zh": "zh", "pt-br": "pt"}
@@ -37,15 +37,14 @@ def source_lang(text, hint=""):
 
 class Argos:
     def __init__(self):
-        # Metadata is at most 240/180 characters. Avoid the legacy Stanza
-        # sentence splitter (incompatible with current PyTorch safe loading).
-        os.environ.setdefault("ARGOS_CHUNK_TYPE", "NONE")
         from argostranslate import package
         self.package = package
         package.update_package_index()
         self.available = {(p.from_code, p.to_code): p for p in package.get_available_packages()}
         self.installed = {(p.from_code, p.to_code) for p in package.get_installed_packages()}
         self.failed = set()
+        self.models = OrderedDict()
+        self.packages = {}
 
     def route(self, source, target):
         if source == target:
@@ -71,12 +70,33 @@ class Argos:
                 self.failed.add(edge)
                 print("Model unavailable", edge, type(error).__name__, flush=True)
 
+        self.packages = {(p.from_code, p.to_code): p for p in self.package.get_installed_packages()}
+
     def translate(self, text, route):
-        from argostranslate import translate
+        # Argos packages ship CTranslate2 models and their matching tokenizer.
+        # Translate short metadata directly, avoiding the incompatible Stanza
+        # sentence splitter while retaining model-specific target prefixes.
+        from ctranslate2 import Translator
         for edge in route:
-            if edge in self.failed:
+            if edge in self.failed or edge not in self.packages:
                 raise RuntimeError("Model download failed")
-            text = translate.translate(text, *edge)
+            pkg = self.packages[edge]
+            if edge not in self.models:
+                if len(self.models) >= 3:
+                    self.models.popitem(last=False)
+                self.models[edge] = Translator(str(pkg.package_path / "model"), device="cpu", inter_threads=1, intra_threads=2)
+            self.models.move_to_end(edge)
+            prefix = getattr(pkg, "target_prefix", "")
+            options = {"beam_size": 4, "replace_unknowns": True, "max_input_length": 512, "max_decoding_length": 512}
+            if prefix:
+                options["target_prefix"] = [[prefix]]
+            ids = pkg.tokenizer.encode(text)
+            result = self.models[edge].translate_batch([ids], **options)[0].hypotheses[0]
+            if prefix and result and result[0] == prefix:
+                result = result[1:]
+            text = pkg.tokenizer.decode(result).strip()
+            if not text:
+                raise ValueError("Empty model output")
         return text
 
 
@@ -160,7 +180,7 @@ def update(catalog, prior, engine, detect=source_lang, limit=24, seconds=600):
                 done_count += 1
             record["done"] = sorted(set(record["done"] + [target]))
         except Exception as error:
-            print("Translation failed", key, field, target, type(error).__name__, flush=True)
+            print("Translation failed", key, field, target, type(error).__name__, str(error)[:160], flush=True)
     # Don't rewrite timestamps solely because the workflow runs.
     print(f"Apps: {len(out)}, translated fields this run: {done_count}, "
           f"remaining apps: {sum(any(pending(r) for r in fs.values()) for fs in out.values())}", flush=True)
