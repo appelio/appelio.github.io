@@ -79,14 +79,16 @@ function languageName(code){
  const tag=code==="zt"?"zh-Hant":code;
  try{return new Intl.DisplayNames(["ja"],{type:"language"}).of(tag)||"不明"}catch{return "不明"}
 }
+function sourceLanguageLine(info){
+ return node("div","source-language",languageName(info.source));
+}
 function translationBlock(parent,info,original){
  if(!original||original==="説明なし")return;
- const source=languageName(info.source);
  if(!info.translated){
-  parent.append(node("div","translation-label",source+(info.untranslated?"（未翻訳）":"")));
+  if(info.untranslated)parent.append(node("div","translation-label","未翻訳"));
   return;
  }
- const note=node("details","translation-label"),summary=node("summary",null,source+" · "+(info.manual?"翻訳":"自動翻訳")+" / 原文表示");
+ const note=node("details","translation-label"),summary=node("summary",null,(info.manual?"翻訳":"自動翻訳")+" / 原文表示");
  const text=node("p",null,original);if(/^[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(info.source))text.lang=info.source;
  note.append(summary,text);parent.append(note);
 }
@@ -199,12 +201,12 @@ function addCard(a,delay=0){
  const descInfo=fieldText(a,"description"),excerptInfo=fieldText(a,"excerpt");
  const title=node("h3",null,a.name),owner=node("div","owner",a.registered?new URL(url).hostname:a.repo),desc=node("p","desc",descInfo.value||"説明なし"),tags=node("div","tags");applyLanguage(desc,descInfo);
  tags.append(node("span","tag confirmed",a.registered?"掲載審査済み":a.known?"公開アプリ":"自動確認・安全性未審査"));for(const t of (a.topics||[]).slice(0,3))tags.append(node("span","tag",t));
- const mainLink=link(null,url,"result-main");mainLink.setAttribute("aria-label",String(a.name||"アプリ")+"を開く");mainLink.append(title,owner,desc);
+ const mainLink=link(null,url,"result-main");mainLink.setAttribute("aria-label",String(a.name||"アプリ")+"を開く");mainLink.append(title,owner);if(a.description&&a.description!=="説明なし")mainLink.append(sourceLanguageLine(descInfo));mainLink.append(desc);
  const links=node("div","links");
  if(a.registered&&a.reviewed){const top=approvedURL(a.homepage),manual=approvedURL(a.manual);if(top&&top!==url)links.append(link("トップページ",top));if(manual&&manual!==url&&manual!==top)links.append(link("使い方・マニュアル",manual));}
  if(!a.registered)links.append(link("ソース・README","https://github.com/"+a.repo));
  body.append(mainLink);translationBlock(body,descInfo,a.description);body.append(tags);if(links.children.length)body.append(links);
- if(a.excerpt){const details=node("div","readme"),excerpt=node("p",null,excerptInfo.value);applyLanguage(excerpt,excerptInfo);const excerptLink=link(null,url,"result-excerpt");excerptLink.tabIndex=-1;excerptLink.append(excerpt);details.append(node("div","muted",excerptInfo.translated?"README":"README（原文抜粋）"),excerptLink);translationBlock(details,excerptInfo,a.excerpt);body.append(details)}
+ if(a.excerpt){const details=node("div","readme"),excerpt=node("p",null,excerptInfo.value);applyLanguage(excerpt,excerptInfo);const excerptLink=link(null,url,"result-excerpt");excerptLink.tabIndex=-1;excerptLink.append(sourceLanguageLine(excerptInfo),excerpt);details.append(node("div","muted",excerptInfo.translated?"README":"README（原文抜粋）"),excerptLink);translationBlock(details,excerptInfo,a.excerpt);body.append(details)}
  card.append(icon,body);if(canAnimate()){card.classList.add("arrival");card.style.setProperty("--arrival",Math.min(delay,6)*35+"ms")}$("cards").append(card);
 }
 function renderMore(c){
