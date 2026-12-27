@@ -8,6 +8,8 @@ on:
     paths:
       - '.github/workflows/discover.yml'
       - 'scripts/discover.py'
+      - 'scripts/registered_apps.py'
+      - 'registered-apps.json'
 permissions:
   contents: write
 concurrency:

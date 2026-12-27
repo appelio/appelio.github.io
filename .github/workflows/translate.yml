@@ -61,7 +61,7 @@ jobs:
         env:
           ARGOS_DEVICE_TYPE: cpu
           OMP_NUM_THREADS: '2'
-        run: python3 source/scripts/translate_catalog.py --catalog data/catalog.json --output data/translations.json
+        run: python3 source/scripts/translate_catalog.py --catalog data/catalog.json --output data/translations.json --limit 100
       - name: Publish translation cache
         working-directory: data
         run: |

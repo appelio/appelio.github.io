@@ -6,6 +6,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlencode, urlsplit, urljoin, quote
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError, URLError
+from registered_apps import load_registered
 
 UTC = dt.timezone.utc
 API = "https://api.github.com"
@@ -234,6 +235,14 @@ def main():
                 except (RateLimit,OSError,HTTPError,URLError):pass
             entries[repo]=make_entry(repo,meta["name"],meta["url"],meta["description"],meta["topics"],readme,meta["icon"],meta["keywords"],True)
     if not args.seed_only:crawl(entries,state,token)
+    # Approved listings are editorial, not fetched or executed by the crawler.
+    for key in list(entries):
+        if key.startswith("external/") and entries[key].get("registered"):
+            del entries[key]
+    for key, a in load_registered(Path(__file__).resolve().parents[1] / "registered-apps.json").items():
+        if any(row.get("url") == a["url"] for row in entries.values()):
+            continue
+        entries[key] = {**a, "words":terms(" ".join([a["name"],a["description"]," ".join(a["topics"])])), "checked":now()}
     out=build(entries);out["scanned"]=state.get("scanned",0);out["checked"]=state.get("checked",0);out["last_run"]=state.get("last_run")
     if not args.seed_only:
         postings=out.pop("index"); shards=[{} for _ in range(64)]

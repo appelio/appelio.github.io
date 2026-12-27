@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="appelio-version" content="0.4.4"><meta name="description" content="Appelioは、世界中のWebアプリを探せる検索ポータル。電卓、ゲーム、画像編集、CAD、ナビなど、GitHub Pagesで公開されているブラウザアプリを登録不要で検索できます。"><meta name="color-scheme" content="light">
+<meta name="appelio-version" content="0.4.5"><meta name="description" content="Appelioは、世界中のWebアプリを探せる検索ポータル。電卓、ゲーム、画像編集、CAD、ナビなど、GitHub Pagesで公開されているブラウザアプリを登録不要で検索できます。"><meta name="color-scheme" content="light">
 <title>Webアプリ検索・一覧 | Appelio</title>
 <link rel="canonical" href="https://appelio.github.io/">
 <meta property="og:type" content="website">
@@ -47,16 +47,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 </style>
 </head>
 <body>
-<header><a class="brand" href="./"><img src="./appelio-icon-192.png" alt="">Appelio</a><div class="header-actions"><button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="true" title="魔法の演出を切り替え"><span aria-hidden="true">✧</span><span>演出</span></button><a href="https://github.com/appelio/appelio.github.io" target="_blank" rel="noopener noreferrer">GitHub</a></div></header>
+<header><a class="brand" href="./"><img src="./appelio-icon-192.png" alt="">Appelio</a><div class="header-actions"><button id="motion-toggle" class="motion-toggle" type="button" aria-pressed="true" title="魔法の演出を切り替え"><span aria-hidden="true">✧</span><span>演出</span></button><a href="https://github.com/appelio/appelio.github.io/issues/new?template=app-registration.yml" target="_blank" rel="noopener noreferrer">掲載申請</a></div></header>
 <main>
 <section class="hero" id="hero"><div class="hero-emblem" aria-hidden="true"><img src="./appelio-icon-192.png" alt=""><span class="hero-spark s1">✦</span><span class="hero-spark s2">✧</span><span class="hero-spark s3">✦</span></div><h1>Appelio</h1><p>世界中のWebアプリを見つけよう。</p>
 <form id="search"><input id="query" type="search" maxlength="100" placeholder="電卓、バイク、画像編集、ゲーム…" aria-label="Webアプリ検索"><button class="primary" id="submit" type="submit"><span class="wand-mark" aria-hidden="true">✦</span>検索</button></form>
 <div class="chips" id="chips"><button class="chip" data-q="">すべて</button><button class="chip" data-q="電卓">電卓</button><button class="chip" data-q="バイク">バイク</button><button class="chip" data-q="画像編集">画像</button><button class="chip" data-q="ゲーム">ゲーム</button><button class="chip" data-q="技術">技術</button><button id="surprise" class="chip surprise" type="button" aria-pressed="false" disabled><span aria-hidden="true">✧</span> おまかせ発見</button></div></section>
 <div class="summary"><h2 id="heading">Webアプリ</h2><div class="result-controls"><select id="translation-language" class="language-select" aria-label="説明文の言語 / Description language" title="説明文の言語 / Description language"><option value="auto">自動 / Auto</option><option value="ja">日本語</option><option value="en">English</option><option value="original">原文 / Original</option></select><span id="count" class="muted"></span></div></div>
-<p id="catalog-info" class="muted" aria-live="polite" style="margin:4px 0 6px"></p><div id="status" class="status" role="status" aria-live="polite"></div>
+<p id="catalog-info" class="muted" aria-live="polite" style="margin:4px 0 6px"></p><p id="translation-info" class="muted" aria-live="polite" style="margin:4px 0 6px"></p><div id="status" class="status" role="status" aria-live="polite"></div>
 <section id="cards" class="cards" aria-label="検索結果"></section>
 <div class="more"><button id="more" class="secondary" hidden>さらに表示</button></div>
 </main>
-<footer><p>自動収集したGitHub PagesのWebアプリを検索します。登録・広告なし。</p><p>公開ページを定期確認し、READMEから抽出した単語を索引化します。提供元ページの現在の動作・安全性は保証しません。収集済みの範囲から検索します。検索操作自体はGitHub APIを使用しません。</p><p><a href="https://github.com/appelio/appelio.github.io/issues" target="_blank" rel="noopener noreferrer">問題・掲載除外の報告</a> · v0.4.4</p><p><a href="/apps/">Webアプリ一覧</a> · <a href="/en/apps/" hreflang="en">English directory</a></p></footer>
-<div id="magic-layer" class="magic-layer" aria-hidden="true"></div><script src="./search.js?v=0.4.4" defer></script></body></html>
+<footer><p>GitHub Pagesから自動収集したWebアプリと掲載申請を確認したWebアプリを検索します。利用登録・広告なし。</p><p>公開ページを定期確認し、READMEから抽出した単語を索引化します。提供元ページの現在の動作・安全性は保証しません。収集済みの範囲から検索します。検索操作自体はGitHub APIを使用しません。</p><p><a href="https://github.com/appelio/appelio.github.io/issues" target="_blank" rel="noopener noreferrer">問題・掲載除外の報告</a> · v0.4.5</p><p><a href="https://github.com/appelio/appelio.github.io" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="/apps/">Webアプリ一覧</a> · <a href="/en/apps/" hreflang="en">English directory</a></p></footer>
+<div id="magic-layer" class="magic-layer" aria-hidden="true"></div><script src="./search.js?v=0.4.5" defer></script></body></html>
 

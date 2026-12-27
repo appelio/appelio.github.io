@@ -1,0 +1,41 @@
+name: Webアプリ掲載申請 / Submit a web app
+description: GitHub Pages以外のWebアプリも掲載申請できます / Suggest any browser-based web app
+title: "[掲載申請 / App] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        掲載は無料です。公開URLと内容を確認してから登録します。個人情報・秘密情報は記載しないでください。
+        Listing is free. We review the public URL and content before publishing. Do not include private information.
+  - type: input
+    id: name
+    attributes:
+      label: アプリ名 / App name
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 公開URL / Public HTTPS URL
+      placeholder: https://example.org/app/
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 説明 / Description
+      description: ブラウザで何ができるか / What the app does in a browser
+    validations:
+      required: true
+  - type: input
+    id: topics
+    attributes:
+      label: ジャンル・キーワード / Categories and keywords
+      placeholder: CAD, engineering, education
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: 確認 / Confirmation
+      options:
+        - label: 公開されているWebアプリの掲載申請です / This is a publicly available web app.
+          required: true

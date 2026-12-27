@@ -28,6 +28,11 @@ jobs:
           ref: catalog
           path: data
           persist-credentials: false
+      - name: Test categories and approved registration
+        run: |
+          python3 source/scripts/test_registered_apps.py
+          node source/scripts/test_categories.cjs
+          node source/scripts/test_result_links.cjs
       - name: Build static pages
         run: python3 source/scripts/build_seo.py --catalog data/catalog.json --out site
       - name: Test generated pages

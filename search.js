@@ -19,6 +19,23 @@ function shardNumber(word){let h=2166136261;for(const ch of word)h=Math.imul(h^c
 function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
 // Curated exception: the official SolidCraft web app is deployed on GitHub Pages at a custom domain.
 function safePages(value){try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&(/^[a-z0-9-]+\.github\.io$/.test(u.hostname)||u.href==="https://app.solidcraft.io/")?u.href:null}catch{return null}}
+// External sites are only listed from the editorially approved registry.
+function appURL(a){
+ if(!a?.registered)return safePages(a?.url);
+ if(!/^external\/[a-z0-9][a-z0-9-]{0,79}$/.test(a.repo||"")||typeof a.url!=="string"||/[\x00-\x20\\]/.test(a.url))return null;
+ try{const u=new URL(a.url),host=u.hostname;if(u.protocol!=="https:"||u.username||u.password||u.port||host==="appelio.github.io"||!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/i.test(host)||/\.(?:local|localhost|test|invalid|internal|onion)$/i.test(host))return null;return u.href}catch{return null}
+}
+const CATEGORIES={
+ "電卓":{label:"電卓・計算・単位換算",re:/\b(?:calculator|calculation|calculadora|calculatrice|rechner|unit[ -]converter|arithmetic)\b|電卓|計算機|計算器|単位換算|単位変換|계산기/iu},
+ "バイク":{label:"バイク・二輪",re:/\b(?:motorcycle|motorbike|motorrad|motorbike|bikelogger)\b|バイク|二輪|オートバイ|motocicleta|moto\b/iu},
+ "画像編集":{label:"画像・写真・描画",re:/\b(?:image[ -](?:editor|editing|processing|converter)|photo[ -](?:editor|editing)|drawing|painting|pixel[ -]art|graphics[ -]editor)\b|画像編集|写真編集|お絵描き|画像処理/iu},
+ "ゲーム":{label:"ゲーム・パズル",re:/\b(?:games?|gaming|puzzle|arcade|juego|jeux|spiel|jogo)\b|ゲーム|パズル|게임/iu},
+ "技術":{label:"CAD・工学・科学・開発ツール",re:/\b(?:cad|cae|cam|parametric|engineering|engenharia|ingénierie|3d[ -]model(?:ing|ling)?|geometric[ -]constraints|kinematics|mechanisms|science|scientific|physics|chemistry|electronics|circuit|simulation|simulator|developer[ -]tool|devtools|programming|code[ -]editor|data[ -]science|statistics|hydraulics|hidraulica|construction[ -]management)\b|工学|機械設計|技術|科学|物理|化学|回路|シミュレータ|開発ツール|공학/iu}
+};
+function categoryMatches(a,category){
+ const def=CATEGORIES[category];if(!def)return false;
+ return def.re.test(normalized([a.name,a.description,a.excerpt,(a.topics||[]).join(" ")].join(" ")).replace(/[_-]/g," "));
+}
 function link(text,url,cls){const a=node("a",cls,text);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
 async function getJSON(url,ms=10000){
  const c=new AbortController(),timeout=setTimeout(()=>c.abort(),ms);
@@ -27,7 +44,7 @@ async function getJSON(url,ms=10000){
 function validCatalog(c){return c&&c.schema===1&&Array.isArray(c.apps)&&typeof c.updated==="string"&&(c.index&&typeof c.index==="object"||c.shards===64)}
 let initial=null,catalog=null,shards=new Map(),query="",serial=0,lastResults=[],offset=0,loading=true,warning="";
 const PER_PAGE=24;
-let translations=Object.create(null);
+let translations=Object.create(null),translationsLoaded=false,translationsFailed=false;
 const TRANSLATION_CHOICES=new Set(["auto","ja","en","original"]);
 let translationLanguage="auto";
 try{const saved=localStorage.getItem("appelio-translation-language");if(TRANSLATION_CHOICES.has(saved))translationLanguage=saved}catch{}
@@ -40,14 +57,14 @@ function recordFor(a,field){
 function fieldText(a,field,lang=targetLanguage()){
  const r=recordFor(a,field),raw=String(a[field]||"");
  const t=r&&["ja","en"].includes(lang)&&Object.hasOwn(r,lang)&&typeof r[lang]==="string"&&r[lang].length<=2400?r[lang]:null;
- return {value:t||raw,translated:!!t&&t!==raw,source:r?.source||"",lang:t&&t!==raw?lang:(r?.source||"")};
+ return {value:t||raw,translated:!!t&&t!==raw,source:r?.source||"",lang:t&&t!==raw?lang:(r?.source||""),untranslated:raw&&raw!=="説明なし"&&["ja","en"].includes(lang)&&!t&&r?.source!==lang&&!(lang==="ja"&&/[\u3040-\u30ff]/.test(raw))};
 }
 function translatedSearchText(a){
  return ["description","excerpt"].flatMap(field=>["ja","en"].map(lang=>fieldText(a,field,lang))).filter(x=>x.translated).map(x=>x.value).join(" ");
 }
 function acceptTranslations(data){
  if(data?.schema!==1||!data.apps||typeof data.apps!=="object"||Array.isArray(data.apps))return false;
- translations=data.apps;return true;
+ translations=data.apps;translationsLoaded=true;return true;
 }
 function applyLanguage(nodeValue,info){
  if(/^[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(info.lang))nodeValue.lang=info.lang;
@@ -56,7 +73,7 @@ function labelTranslation(info){
  return targetLanguage()==="en"?"Machine translation · "+info.source:"自動翻訳"+(info.source?" · "+info.source:"");
 }
 function translationBlock(parent,info,original){
- if(!info.translated)return;
+ if(!info.translated){if(info.untranslated)parent.append(node("div","translation-label",targetLanguage()==="en"?"Original (not translated)":"原文（未翻訳）"));return;}
  const note=node("details","translation-label"),summary=node("summary",null,labelTranslation(info)+" / "+(targetLanguage()==="en"?"Original":"原文"));
  const text=node("p",null,original);if(/^[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(info.source))text.lang=info.source;
  note.append(summary,text);parent.append(note);
@@ -67,7 +84,7 @@ function translationBlock(parent,info,original){
 function mergeSeeds(c,seed){
  if(!seed||!seed.index)return c;
  const apps=c.apps.slice(),existing=new Set(apps.map(a=>a.repo)),remap=new Map();
- seed.apps.forEach((a,i)=>{if(a.known&&!existing.has(a.repo)&&safePages(a.url)){remap.set(i,apps.length);apps.push(a);existing.add(a.repo)}});
+ seed.apps.forEach((a,i)=>{if(a.known&&!existing.has(a.repo)&&appURL(a)){remap.set(i,apps.length);apps.push(a);existing.add(a.repo)}});
  if(!remap.size)return c;
  const seedPostings=Object.create(null);
  for(const [term,ids] of Object.entries(seed.index)){const added=ids.filter(i=>remap.has(i)).map(i=>remap.get(i));if(added.length)seedPostings[term]=added}
@@ -85,6 +102,7 @@ async function postings(c,term){
 }
 async function ranked(c,q){
  const n=normalized(q);if(!n)return c.apps.map((_,i)=>({i,score:c.apps[i].known?1000:0})).sort((a,b)=>b.score-a.score||a.i-b.i);
+ if(Object.hasOwn(CATEGORIES,n))return c.apps.map((a,i)=>({a,i})).filter(({a})=>categoryMatches(a,n)).map(({i})=>({i,score:c.apps[i].known?1000:0}));
  const variants=[...new Set([n,normalized(translate(n))])],scores=new Map();
  for(const variant of variants){
   const tokens=words(variant).slice(0,36);if(!tokens.length)continue;
@@ -147,7 +165,7 @@ function activeChip(q,surprise=false){
 let lastRandomRepo="";
 function randomDiscover(){
  if(loading||!catalog||!catalog.apps.length)return;
- const candidates=catalog.apps.map((a,i)=>({a,i})).filter(({a})=>safePages(a.url)&&/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(a.repo||""));
+ const candidates=catalog.apps.map((a,i)=>({a,i})).filter(({a})=>appURL(a)&&/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(a.repo||""));
  if(!candidates.length){status("発見できるアプリがまだありません。");return}
  const pool=candidates.length>1?candidates.filter(({a})=>a.repo!==lastRandomRepo):candidates;
  const {a,i}=(pool.length?pool:candidates)[Math.floor(Math.random()*(pool.length||candidates.length))];
@@ -162,16 +180,16 @@ function markCard(card){
  card.classList.add("chosen");
 }
 function addCard(a,delay=0){
- const url=safePages(a.url);if(!url||!/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(a.repo||""))return;
+ const url=appURL(a);if(!url||!/^[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(a.repo||""))return;
  const card=node("article","app"),icon=link(String(a.name||"?").slice(0,2).toUpperCase(),url,"monogram app-icon-link"),body=node("div");
  icon.setAttribute("aria-label",String(a.name||"アプリ")+"を開く");icon.tabIndex=-1;
  const iconURL=safePages(a.icon);if(iconURL&&new URL(iconURL).hostname===new URL(url).hostname){const img=node("img");img.src=iconURL;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>{icon.textContent=String(a.name||"?").slice(0,2).toUpperCase()};icon.replaceChildren(img)}
  const descInfo=fieldText(a,"description"),excerptInfo=fieldText(a,"excerpt");
- const title=node("h3",null,a.name),owner=node("div","owner",a.repo),desc=node("p","desc",descInfo.value||"説明なし"),tags=node("div","tags");applyLanguage(desc,descInfo);
- tags.append(node("span","tag confirmed",a.known?"公開アプリ":"公開画面確認済み"));for(const t of (a.topics||[]).slice(0,3))tags.append(node("span","tag",t));
+ const title=node("h3",null,a.name),owner=node("div","owner",a.registered?new URL(url).hostname:a.repo),desc=node("p","desc",descInfo.value||"説明なし"),tags=node("div","tags");applyLanguage(desc,descInfo);
+ tags.append(node("span","tag confirmed",a.registered?"掲載申請確認済み":a.known?"公開アプリ":"公開画面確認済み"));for(const t of (a.topics||[]).slice(0,3))tags.append(node("span","tag",t));
  const mainLink=link(null,url,"result-main");mainLink.setAttribute("aria-label",String(a.name||"アプリ")+"を開く");mainLink.append(title,owner,desc);
- const links=node("div","links");links.append(link("ソース・README","https://github.com/"+a.repo));
- body.append(mainLink);translationBlock(body,descInfo,a.description);body.append(tags,links);
+ const links=node("div","links");if(!a.registered)links.append(link("ソース・README","https://github.com/"+a.repo));
+ body.append(mainLink);translationBlock(body,descInfo,a.description);body.append(tags);if(!a.registered)body.append(links);
  if(a.excerpt){const details=node("div","readme"),excerpt=node("p",null,excerptInfo.value);applyLanguage(excerpt,excerptInfo);const excerptLink=link(null,url,"result-excerpt");excerptLink.tabIndex=-1;excerptLink.append(excerpt);details.append(node("div","muted",excerptInfo.translated?"README":"README（原文抜粋）"),excerptLink);translationBlock(details,excerptInfo,a.excerpt);body.append(details)}
  card.append(icon,body);if(canAnimate()){card.classList.add("arrival");card.style.setProperty("--arrival",Math.min(delay,6)*35+"ms")}$("cards").append(card);
 }
@@ -183,9 +201,15 @@ function status(message){$("status").textContent=message}
 function catalogInfo(c){
  const time=new Date(c.updated);const date=Number.isNaN(time.getTime())?"":time.toLocaleString("ja-JP",{dateStyle:"short",timeStyle:"short"});
  $("catalog-info").textContent="収集済み "+c.apps.length.toLocaleString("ja-JP")+" 件"+(date?" · 更新 "+date:"")+(c.scanned?" · "+c.scanned.toLocaleString("ja-JP")+" リポジトリ確認":"");
+ const lang=targetLanguage(),info=$("translation-info");
+ if(lang==="original"){info.textContent="";return}
+ if(!translationsLoaded){info.textContent=translationsFailed?"翻訳データの取得に失敗しました。原文を表示しています。":"翻訳データを確認中…";return}
+ let total=0,available=0;
+ for(const a of c.apps)if(a.description&&a.description!=="説明なし"){total++;if(!fieldText(a,"description",lang).untranslated)available++}
+ info.textContent=(lang==="ja"?"日本語":"英語")+"の説明文："+available+" / "+total+" 件（残りは原文）";
 }
 async function search(q){
- query=q;activeChip(q);const id=++serial;const c=catalog;$("heading").textContent=q?"検索結果："+q:"Webアプリ";$("more").hidden=true;
+ query=q;activeChip(q);const id=++serial;const c=catalog;$("heading").textContent=Object.hasOwn(CATEGORIES,q)?q+"： "+CATEGORIES[q].label:q?"検索結果："+q:"Webアプリ";$("more").hidden=true;
  if(!c){status("検索データを読み込み中…");return}
  status("索引を検索中…");
  try{
@@ -203,12 +227,12 @@ async function init(){
  try{const seed=await getJSON("./seed-catalog.json");if(!validCatalog(seed))throw Error("seed");initial=seed;catalog=seed;catalogInfo(seed);search(query)}catch{status("検索データを取得中…")}
  try{const data=await getJSON(CATALOG_BASE+"catalog.json",8000);if(!validCatalog(data))throw Error("catalog");const merged=mergeSeeds(data,initial);if(!initial||merged.apps.length>=initial.apps.length){catalog=merged;catalogInfo(merged)}}catch{warning="初期データを表示中です。自動収集データの取得を次回再試行します。"}
  loading=false;$("surprise").disabled=!catalog||!catalog.apps.length;search(query);
- translationLoad.then(loaded=>{if(!loaded||!catalog)return;if($("surprise").getAttribute("aria-pressed")==="true"&&lastResults.length){$("cards").replaceChildren();offset=0;renderMore(catalog)}else search(query)});
+ translationLoad.then(loaded=>{if(!catalog)return;if(!loaded){translationsFailed=true;$("translation-info").textContent=targetLanguage()==="original"?"":"翻訳データの取得に失敗しました。原文を表示しています。";return;}catalogInfo(catalog);if($("surprise").getAttribute("aria-pressed")==="true"&&lastResults.length){$("cards").replaceChildren();offset=0;renderMore(catalog)}else search(query)});
 }
 $("translation-language").value=translationLanguage;
 $("translation-language").addEventListener("change",()=>{
  const value=$("translation-language").value;if(!TRANSLATION_CHOICES.has(value))return;
- translationLanguage=value;try{localStorage.setItem("appelio-translation-language",value)}catch{}
+ translationLanguage=value;try{localStorage.setItem("appelio-translation-language",value)}catch{}if(catalog)catalogInfo(catalog);
  if(catalog&&$("surprise").getAttribute("aria-pressed")==="true"&&lastResults.length){$("cards").replaceChildren();offset=0;renderMore(catalog)}else search(query);
 });
 $("search").addEventListener("submit",e=>{e.preventDefault();castEffect();search($("query").value.trim())});

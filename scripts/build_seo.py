@@ -8,6 +8,7 @@ import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlsplit
+from registered_apps import external_url, load_registered
 
 BASE = "https://appelio.github.io"
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,13 +61,14 @@ def load_apps(catalog, seed):
     seen = set()
     apps = []
     urls = set()
-    for a in sources[0]["apps"] + [a for a in sources[1]["apps"] if a.get("known")]:
+    registered = load_registered(ROOT / "registered-apps.json")
+    for a in [a for a in sources[0]["apps"] if not a.get("registered")] + [a for a in sources[1]["apps"] if a.get("known") and not a.get("registered")] + list(registered.values()):
         repo = a.get("repo", "")
         if not isinstance(repo, str) or not REPO.fullmatch(repo) or repo.split("/")[-1] in (".", ".."):
             continue
         key = repo.lower()
         url = a.get("url", "")
-        if key == "appelio/appelio.github.io" or key in seen or not safe_url(url) or url in urls:
+        if key == "appelio/appelio.github.io" or key in seen or not (external_url(url) if a.get("registered") and key in registered else safe_url(url)) or url in urls:
             continue
         seen.add(key)
         urls.add(url)
@@ -74,7 +76,7 @@ def load_apps(catalog, seed):
         apps.append(dict(repo=repo, name=clean(a.get("name"), 120) or repo, url=url,
                          description=clean(a.get("description"), 240), excerpt=clean(a.get("excerpt"), 180),
                          topics=[clean(t, 60) for t in topics[:8] if isinstance(t, str)],
-                         translated=EN.get(key)))
+                         translated=EN.get(key), registered=bool(a.get("registered"))))
     if not apps:
         raise ValueError("No valid apps in catalog")
     return sorted(apps, key=lambda a: (a["name"].casefold(), a["repo"].lower()))
@@ -132,14 +134,15 @@ def indexable(a):
 def detail(a, lang, path, alts):
     u = UI[lang]
     desc = localized_desc(a, lang)
-    body = f'<p><a href="{"/en" if lang == "en" else ""}/apps/">{u["directory"]}</a></p><article><h1>{esc(a["name"])}</h1><small>{esc(a["repo"])}</small>'
+    body = f'<p><a href="{"/en" if lang == "en" else ""}/apps/">{u["directory"]}</a></p><article><h1>{esc(a["name"])}</h1><small>{esc(urlsplit(a["url"]).hostname if a["registered"] else a["repo"])}</small>'
     if desc and desc != "説明なし":
         body += f'<h2>{u["original"] if not a["translated"] else ("About" if lang == "en" else "概要")}</h2><p lang="{lang if a["translated"] else original_lang(desc)}">{esc(desc)}</p>'
     if a["excerpt"] and a["excerpt"] != desc:
         body += f'<h2>{u["excerpt"]}</h2><p lang="{original_lang(a["excerpt"])}">{esc(a["excerpt"])}</p>'
     if a["topics"]:
         body += f'<p><small>{u["topics"]}: {esc(" · ".join(a["topics"]))}</small></p>'
-    body += f'<div class="links"><a class="launch" href="{esc(a["url"])}" rel="nofollow noopener">{u["launch"]} ↗</a><a href="https://github.com/{esc(a["repo"])}">{u["source"]}</a></div></article>'
+    source_link = "" if a["registered"] else f'<a href="https://github.com/{esc(a["repo"])}">{u["source"]}</a>'
+    body += f'<div class="links"><a class="launch" href="{esc(a["url"])}" rel="nofollow noopener">{u["launch"]} ↗</a>{source_link}</div></article>' 
     title = a["name"] + (" – Webアプリ" if lang == "ja" else " – web app")
     return document(lang, path, title, desc or a["excerpt"] or a["name"], body, alts, indexable(a))
 
