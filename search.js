@@ -1,6 +1,7 @@
 "use strict";
 const $=id=>document.getElementById(id);
 const CATALOG_BASE="https://raw.githubusercontent.com/appelio/appelio.github.io/catalog/";
+const LOCAL_CATALOG_BASE="./catalog-data/";
 const STOP=new Set("a an the and or for to of in on at by with from is are was were be been it this that as if not you your we our they their i can will may would should has have had using use used".split(" "));
 const ALIASES=[
  [/音声電卓|電卓|計算機|計算器|四則演算/g,"calculator"],[/バイク|二輪|オートバイ/g,"motorcycle"],[/画像編集|写真編集/g,"image editor"],[/画像|写真/g,"image"],[/ゲーム/g,"game"],[/技術|工学/g,"engineering"],[/単位換算|単位変換/g,"unit converter"],[/翻訳/g,"translator"],[/地図/g,"map"],[/ナビ/g,"navigation"],[/時計/g,"clock"],[/タイマー/g,"timer"],[/メモ帳|メモ/g,"notes"],[/天気/g,"weather"],[/お絵描き/g,"drawing"],[/音楽/g,"music"],[/動画/g,"video"],[/家計簿/g,"expense tracker"],[/トルク/g,"torque"],[/圧力/g,"pressure"],[/履歴/g,"history"],[/電圧/g,"voltage"],[/速度/g,"speed"],[/衣服|服/g,"clothing"],[/靴/g,"shoes"],[/音声/g,"voice"],[/バンク角/g,"lean angle"]
@@ -95,7 +96,7 @@ async function postings(c,term){
  if(c.index)return [...(Object.hasOwn(c.index,term)?c.index[term]:[]),...extra];
  const part=shardNumber(term),key=c.updated+":"+part;
  if(!shards.has(key)){const file="terms-"+String(part).padStart(2,"0")+".json?v="+encodeURIComponent(c.updated);
-  const p=getJSON(CATALOG_BASE+file).then(d=>{if(d.updated!==c.updated||!d.terms)throw Error("Index changing");return d.terms});
+  const p=getJSON((c.dataBase||CATALOG_BASE)+file).then(d=>{if(d.updated!==c.updated||!d.terms)throw Error("Index changing");return d.terms});
   shards.set(key,p);p.catch(()=>shards.delete(key));
  }
  const map=await shards.get(key);return [...(Object.hasOwn(map,term)?map[term]:[]),...extra];
@@ -223,9 +224,9 @@ async function search(q){
  }
 }
 async function init(){
- const translationLoad=getJSON(CATALOG_BASE+"translations.json",8000).then(acceptTranslations).catch(()=>false);
+ const translationLoad=getJSON(LOCAL_CATALOG_BASE+"translations.json",8000).catch(()=>getJSON(CATALOG_BASE+"translations.json",8000)).then(acceptTranslations).catch(()=>false);
  try{const seed=await getJSON("./seed-catalog.json");if(!validCatalog(seed))throw Error("seed");initial=seed;catalog=seed;catalogInfo(seed);search(query)}catch{status("検索データを取得中…")}
- try{const data=await getJSON(CATALOG_BASE+"catalog.json",8000);if(!validCatalog(data))throw Error("catalog");const merged=mergeSeeds(data,initial);if(!initial||merged.apps.length>=initial.apps.length){catalog=merged;catalogInfo(merged)}}catch{warning="初期データを表示中です。自動収集データの取得を次回再試行します。"}
+ try{let data;try{data=await getJSON(LOCAL_CATALOG_BASE+"catalog.json",8000);if(!validCatalog(data))throw Error("catalog");data.dataBase=LOCAL_CATALOG_BASE}catch{data=await getJSON(CATALOG_BASE+"catalog.json",8000);if(!validCatalog(data))throw Error("catalog");data.dataBase=CATALOG_BASE}const merged=mergeSeeds(data,initial);if(!initial||merged.apps.length>=initial.apps.length){catalog=merged;catalogInfo(merged)}}catch{warning="初期データを表示中です。自動収集データの取得を次回再試行します。"}
  loading=false;$("surprise").disabled=!catalog||!catalog.apps.length;search(query);
  translationLoad.then(loaded=>{if(!catalog)return;if(!loaded){translationsFailed=true;$("translation-info").textContent=targetLanguage()==="original"?"":"翻訳データの取得に失敗しました。原文を表示しています。";return;}catalogInfo(catalog);if($("surprise").getAttribute("aria-pressed")==="true"&&lastResults.length){$("cards").replaceChildren();offset=0;renderMore(catalog)}else search(query)});
 }

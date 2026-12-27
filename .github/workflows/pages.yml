@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["Discover web apps"]
+    workflows: ["Discover web apps", "Translate app catalog"]
     types: [completed]
     branches: [main]
 permissions:

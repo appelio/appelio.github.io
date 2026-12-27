@@ -183,6 +183,27 @@ def build(out, catalog, seed):
     for name in ("index.html", "search.js", "seed-catalog.json", "manifest.webmanifest",
                  "appelio-icon-192.png", "appelio-icon-512.png", "appelio-maskable-512.png"):
         shutil.copyfile(ROOT / name, out / name)
+    # Serve a consistent snapshot from Pages itself, without depending on
+    # raw.githubusercontent.com during a visitor's search.
+    snapshot = json.loads(catalog.read_text(encoding="utf-8"))
+    if snapshot.get("shards") == 64:
+        files = [catalog.parent / f"terms-{i:02d}.json" for i in range(64)]
+        # A production catalog must have all matching shards. Allow the local
+        # SEO-only fixture to omit them when it is not named catalog.json.
+        if all(f.is_file() for f in files):
+            for f in files:
+                shard = json.loads(f.read_text(encoding="utf-8"))
+                if shard.get("updated") != snapshot.get("updated") or not isinstance(shard.get("terms"), dict):
+                    raise ValueError(f"Mismatched search shard: {f.name}")
+                put(out, "/catalog-data/" + f.name, f.read_text(encoding="utf-8"))
+            put(out, "/catalog-data/catalog.json", catalog.read_text(encoding="utf-8"))
+        elif catalog.name == "catalog.json":
+            raise ValueError("Production search catalog is missing index shards")
+    elif isinstance(snapshot.get("index"), dict):
+        put(out, "/catalog-data/catalog.json", catalog.read_text(encoding="utf-8"))
+    cache = catalog.parent / "translations.json"
+    if cache.is_file():
+        put(out, "/catalog-data/translations.json", cache.read_text(encoding="utf-8"))
     # Preserve Google Search Console HTML verification files if added later.
     for verification in ROOT.glob("google*.html"):
         if re.fullmatch(r"google[a-f0-9]+\.html", verification.name):
