@@ -21,10 +21,9 @@ function node(tag,cls,text){const n=document.createElement(tag);if(cls)n.classNa
 // Curated exception: the official SolidCraft web app is deployed on GitHub Pages at a custom domain.
 function safePages(value){try{const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password&&!u.port&&(/^[a-z0-9-]+\.github\.io$/.test(u.hostname)||u.href==="https://app.solidcraft.io/")?u.href:null}catch{return null}}
 // External sites are only listed from the editorially approved registry.
-function appURL(a){
- if(!a?.registered)return safePages(a?.url);
- if(!/^external\/[a-z0-9][a-z0-9-]{0,79}$/.test(a.repo||"")||typeof a.url!=="string"||/[\x00-\x20\\]/.test(a.url))return null;
- try{const u=new URL(a.url),host=u.hostname;if(u.protocol!=="https:"||u.username||u.password||u.port||host==="appelio.github.io"||!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/i.test(host)||/\.(?:local|localhost|test|invalid|internal|onion)$/i.test(host))return null;return u.href}catch{return null}
+function approvedURL(value){
+ if(typeof value!=="string"||/[\x00-\x20\\]/.test(value))return null;
+ try{const u=new URL(value),host=u.hostname;if(u.protocol!=="https:"||u.username||u.password||u.port||host==="appelio.github.io"||!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}$/i.test(host)||/\.(?:local|localhost|test|invalid|internal|onion)$/i.test(host))return null;return u.href}catch{return null}
 }
 const CATEGORIES={
  "電卓":{label:"電卓・計算・単位換算",re:/\b(?:calculator|calculation|calculadora|calculatrice|rechner|unit[ -]converter|arithmetic)\b|電卓|計算機|計算器|単位換算|単位変換|계산기/iu},
@@ -33,6 +32,10 @@ const CATEGORIES={
  "ゲーム":{label:"ゲーム・パズル",re:/\b(?:games?|gaming|puzzle|arcade|juego|jeux|spiel|jogo)\b|ゲーム|パズル|게임/iu},
  "技術":{label:"CAD・工学・科学・開発ツール",re:/\b(?:cad|cae|cam|parametric|engineering|engenharia|ingénierie|3d[ -]model(?:ing|ling)?|geometric[ -]constraints|kinematics|mechanisms|science|scientific|physics|chemistry|electronics|circuit|simulation|simulator|developer[ -]tool|devtools|programming|code[ -]editor|data[ -]science|statistics|hydraulics|hidraulica|construction[ -]management)\b|工学|機械設計|技術|科学|物理|化学|回路|シミュレータ|開発ツール|공학/iu}
 };
+function appURL(a){
+ if(!a?.registered)return safePages(a?.url);
+ return a.reviewed===true&&/^external\/[a-z0-9][a-z0-9-]{0,79}$/.test(a.repo||"")?approvedURL(a.url):null
+}
 function categoryMatches(a,category){
  const def=CATEGORIES[category];if(!def)return false;
  return def.re.test(normalized([a.name,a.description,a.excerpt,(a.topics||[]).join(" ")].join(" ")).replace(/[_-]/g," "));
@@ -58,7 +61,7 @@ function recordFor(a,field){
 function fieldText(a,field,lang=targetLanguage()){
  const r=recordFor(a,field),raw=String(a[field]||"");
  const t=r&&["ja","en"].includes(lang)&&Object.hasOwn(r,lang)&&typeof r[lang]==="string"&&r[lang].length<=2400?r[lang]:null;
- return {value:t||raw,translated:!!t&&t!==raw,source:r?.source||"",lang:t&&t!==raw?lang:(r?.source||""),untranslated:raw&&raw!=="説明なし"&&["ja","en"].includes(lang)&&!t&&r?.source!==lang&&!(lang==="ja"&&/[\u3040-\u30ff]/.test(raw))};
+ return {value:t||raw,translated:!!t&&t!==raw,source:r?.source||(/[\u3040-\u30ff]/.test(raw)?"ja":/[\uac00-\ud7af]/.test(raw)?"ko":""),manual:r?.manual===true,lang:t&&t!==raw?lang:(r?.source||""),untranslated:raw&&raw!=="説明なし"&&["ja","en"].includes(lang)&&!t&&r?.source!==lang&&!(lang==="ja"&&/[\u3040-\u30ff]/.test(raw))};
 }
 function translatedSearchText(a){
  return ["description","excerpt"].flatMap(field=>["ja","en"].map(lang=>fieldText(a,field,lang))).filter(x=>x.translated).map(x=>x.value).join(" ");
@@ -70,12 +73,20 @@ function acceptTranslations(data){
 function applyLanguage(nodeValue,info){
  if(/^[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(info.lang))nodeValue.lang=info.lang;
 }
-function labelTranslation(info){
- return targetLanguage()==="en"?"Machine translation · "+info.source:"自動翻訳"+(info.source?" · "+info.source:"");
+function languageName(code){
+ if(!code||code==="und")return "言語不明";
+ // Argos uses zt for Traditional Chinese.
+ const tag=code==="zt"?"zh-Hant":code;
+ try{return new Intl.DisplayNames(["ja"],{type:"language"}).of(tag)||"不明"}catch{return "不明"}
 }
 function translationBlock(parent,info,original){
- if(!info.translated){if(info.untranslated)parent.append(node("div","translation-label",targetLanguage()==="en"?"Original (not translated)":"原文（未翻訳）"));return;}
- const note=node("details","translation-label"),summary=node("summary",null,labelTranslation(info)+" / "+(targetLanguage()==="en"?"Original":"原文"));
+ if(!original||original==="説明なし")return;
+ const source=languageName(info.source);
+ if(!info.translated){
+  parent.append(node("div","translation-label",source+(info.untranslated?"（未翻訳）":"")));
+  return;
+ }
+ const note=node("details","translation-label"),summary=node("summary",null,source+" · "+(info.manual?"翻訳":"自動翻訳")+" / 原文表示");
  const text=node("p",null,original);if(/^[a-z]{2,3}(?:-[a-z]{2,4})?$/i.test(info.source))text.lang=info.source;
  note.append(summary,text);parent.append(note);
 }
@@ -187,10 +198,12 @@ function addCard(a,delay=0){
  const iconURL=safePages(a.icon);if(iconURL&&new URL(iconURL).hostname===new URL(url).hostname){const img=node("img");img.src=iconURL;img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";img.onerror=()=>{icon.textContent=String(a.name||"?").slice(0,2).toUpperCase()};icon.replaceChildren(img)}
  const descInfo=fieldText(a,"description"),excerptInfo=fieldText(a,"excerpt");
  const title=node("h3",null,a.name),owner=node("div","owner",a.registered?new URL(url).hostname:a.repo),desc=node("p","desc",descInfo.value||"説明なし"),tags=node("div","tags");applyLanguage(desc,descInfo);
- tags.append(node("span","tag confirmed",a.registered?"掲載申請確認済み":a.known?"公開アプリ":"公開画面確認済み"));for(const t of (a.topics||[]).slice(0,3))tags.append(node("span","tag",t));
+ tags.append(node("span","tag confirmed",a.registered?"掲載審査済み":a.known?"公開アプリ":"自動確認・安全性未審査"));for(const t of (a.topics||[]).slice(0,3))tags.append(node("span","tag",t));
  const mainLink=link(null,url,"result-main");mainLink.setAttribute("aria-label",String(a.name||"アプリ")+"を開く");mainLink.append(title,owner,desc);
- const links=node("div","links");if(!a.registered)links.append(link("ソース・README","https://github.com/"+a.repo));
- body.append(mainLink);translationBlock(body,descInfo,a.description);body.append(tags);if(!a.registered)body.append(links);
+ const links=node("div","links");
+ if(a.registered&&a.reviewed){const top=approvedURL(a.homepage),manual=approvedURL(a.manual);if(top&&top!==url)links.append(link("トップページ",top));if(manual&&manual!==url&&manual!==top)links.append(link("使い方・マニュアル",manual));}
+ if(!a.registered)links.append(link("ソース・README","https://github.com/"+a.repo));
+ body.append(mainLink);translationBlock(body,descInfo,a.description);body.append(tags);if(links.children.length)body.append(links);
  if(a.excerpt){const details=node("div","readme"),excerpt=node("p",null,excerptInfo.value);applyLanguage(excerpt,excerptInfo);const excerptLink=link(null,url,"result-excerpt");excerptLink.tabIndex=-1;excerptLink.append(excerpt);details.append(node("div","muted",excerptInfo.translated?"README":"README（原文抜粋）"),excerptLink);translationBlock(details,excerptInfo,a.excerpt);body.append(details)}
  card.append(icon,body);if(canAnimate()){card.classList.add("arrival");card.style.setProperty("--arrival",Math.min(delay,6)*35+"ms")}$("cards").append(card);
 }
@@ -226,7 +239,7 @@ async function search(q){
 async function init(){
  const translationLoad=getJSON(LOCAL_CATALOG_BASE+"translations.json",8000).catch(()=>getJSON(CATALOG_BASE+"translations.json",8000)).then(acceptTranslations).catch(()=>false);
  try{const seed=await getJSON("./seed-catalog.json");if(!validCatalog(seed))throw Error("seed");initial=seed;catalog=seed;catalogInfo(seed);search(query)}catch{status("検索データを取得中…")}
- try{let data;try{data=await getJSON(LOCAL_CATALOG_BASE+"catalog.json",8000);if(!validCatalog(data))throw Error("catalog");data.dataBase=LOCAL_CATALOG_BASE}catch{data=await getJSON(CATALOG_BASE+"catalog.json",8000);if(!validCatalog(data))throw Error("catalog");data.dataBase=CATALOG_BASE}const merged=mergeSeeds(data,initial);if(!initial||merged.apps.length>=initial.apps.length){catalog=merged;catalogInfo(merged)}}catch{warning="初期データを表示中です。自動収集データの取得を次回再試行します。"}
+ try{let data;try{data=await getJSON(LOCAL_CATALOG_BASE+"catalog.json",8000);if(!validCatalog(data))throw Error("catalog");data.dataBase=LOCAL_CATALOG_BASE}catch{throw Error("Published catalog unavailable")}const merged=mergeSeeds(data,initial);if(!initial||merged.apps.length>=initial.apps.length){catalog=merged;catalogInfo(merged)}}catch{warning="初期データを表示中です。自動収集データの取得を次回再試行します。"}
  loading=false;$("surprise").disabled=!catalog||!catalog.apps.length;search(query);
  translationLoad.then(loaded=>{if(!catalog)return;if(!loaded){translationsFailed=true;$("translation-info").textContent=targetLanguage()==="original"?"":"翻訳データの取得に失敗しました。原文を表示しています。";return;}catalogInfo(catalog);if($("surprise").getAttribute("aria-pressed")==="true"&&lastResults.length){$("cards").replaceChildren();offset=0;renderMore(catalog)}else search(query)});
 }

@@ -10,9 +10,9 @@ vm.runInContext(fs.readFileSync(path.join(__dirname,"../search.js"),"utf8").spli
  ],index:{}},"技術")`,c);
  assert.deepEqual(Array.from(result,x=>x.i),[0,1,3]);
  assert.equal(vm.runInContext('categoryMatches({name:"Puzzle",description:"game",topics:[]},"ゲーム")',c),true);
- assert.equal(vm.runInContext('appURL({repo:"external/example",url:"https://example.org/app/",registered:true})',c),"https://example.org/app/");
+ assert.equal(vm.runInContext('appURL({repo:"external/example",url:"https://example.org/app/",registered:true,reviewed:true})',c),"https://example.org/app/");
  for(const url of ["http://example.org","https://localhost","https://192.168.0.1","https://user@example.org","https://example.org:8080","javascript:alert(1)"]){
-  c.url=url;assert.equal(vm.runInContext('appURL({repo:"external/example",url,registered:true})',c),null);
+  c.url=url;assert.equal(vm.runInContext('appURL({repo:"external/example",url,registered:true,reviewed:true})',c),null);
  }
  assert.equal(vm.runInContext('appURL({repo:"a/b",url:"https://example.org/app/"})',c),null);
  console.log("Category classification and external URL policy passed");

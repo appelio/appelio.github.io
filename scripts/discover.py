@@ -6,7 +6,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlencode, urlsplit, urljoin, quote
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError, URLError
-from registered_apps import load_registered
+from registered_apps import load_registered, load_blocked, is_blocked
 
 UTC = dt.timezone.utc
 API = "https://api.github.com"
@@ -100,11 +100,14 @@ def app_meta(r):
     return bool(re.search(r"\b(?:pwa|web[- ]?app(?:lication)?|progressive web app|browser[- ](?:app|game|tool)|online[- ](?:tool|calculator|editor|game)|calculator|converter|editor|game|timer|tracker|logger|simulator|dashboard|generator|viewer|planner|map|player|drawing|translator|quiz|clock|notepad|interactive)\b|電卓|ゲーム|アプリ|計算|変換",normalize(" ".join([r.get("name",""),r.get("description") or ""," ".join(r.get("topics") or [])]))))
 class Page(HTMLParser):
     def __init__(self):
-        super().__init__();self.js=False;self.controls=set();self.root=False;self.manifest="";self.icon="";self.title="";self.in_title=False
+        super().__init__();self.js=False;self.controls=set();self.root=False;self.manifest="";self.icon="";self.title="";self.in_title=False;self.ad_slots=0;self.ad_network=False;self.refresh=False
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if tag=="title":self.in_title=True
         if tag=="script":self.js=True
+        if tag in {"script","iframe"} and re.search(r"(?:googlesyndication\.com|doubleclick\.net|adservice\.google\.com|adnxs\.com)",a.get("src") or "",re.I):self.ad_network=True
+        if (tag=="ins" and "adsbygoogle" in (a.get("class") or "").split()) or "data-ad-slot" in a:self.ad_slots+=1
+        if tag=="meta" and (a.get("http-equiv") or "").lower()=="refresh" and re.search(r"\burl\s*=",a.get("content") or "",re.I):self.refresh=True
         if tag in {"button","input","textarea","select","canvas"}:self.controls.add(tag)
         if tag in {"div","main"} and a.get("id") in {"app","root","game","calculator","editor","canvas"}:self.root=True
         if tag=="link":
@@ -122,6 +125,7 @@ def classify(html,r):
     try:p.feed(html)
     except Exception:return None
     meta=app_meta(r)
+    if p.refresh or (p.ad_network and p.ad_slots>=4):return None
     if not p.js:return None
     if (p.manifest and (p.controls or p.root or meta)) or (meta and (p.controls or p.root)) or (p.root and p.controls & {"canvas","input","textarea","select"}):return p
     return None
@@ -236,10 +240,12 @@ def main():
             entries[repo]=make_entry(repo,meta["name"],meta["url"],meta["description"],meta["topics"],readme,meta["icon"],meta["keywords"],True)
     if not args.seed_only:crawl(entries,state,token)
     # Approved listings are editorial, not fetched or executed by the crawler.
+    registry=Path(__file__).resolve().parents[1] / "registered-apps.json"
+    blocked=load_blocked(registry)
     for key in list(entries):
-        if key.startswith("external/") and entries[key].get("registered"):
+        if (key.startswith("external/") and entries[key].get("registered")) or is_blocked(entries[key],blocked):
             del entries[key]
-    for key, a in load_registered(Path(__file__).resolve().parents[1] / "registered-apps.json").items():
+    for key, a in load_registered(registry).items():
         if any(row.get("url") == a["url"] for row in entries.values()):
             continue
         entries[key] = {**a, "words":terms(" ".join([a["name"],a["description"]," ".join(a["topics"])])), "checked":now()}

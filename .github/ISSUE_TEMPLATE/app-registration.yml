@@ -1,12 +1,12 @@
 name: Webアプリ掲載申請 / Submit a web app
-description: GitHub Pages以外のWebアプリも掲載申請できます / Suggest any browser-based web app
+description: 公開Webアプリの無料掲載申請 / Submit a publicly accessible web app
 title: "[掲載申請 / App] "
 body:
   - type: markdown
     attributes:
       value: |
-        掲載は無料です。公開URLと内容を確認してから登録します。個人情報・秘密情報は記載しないでください。
-        Listing is free. We review the public URL and content before publishing. Do not include private information.
+        掲載は無料です。申請後、運営が掲載基準に沿って審査します。[掲載基準](https://appelio.github.io/submit/)。
+        Listing is free and subject to review. Do not include personal or secret information.
   - type: input
     id: name
     attributes:
@@ -14,12 +14,26 @@ body:
     validations:
       required: true
   - type: input
-    id: url
+    id: app_url
     attributes:
-      label: 公開URL / Public HTTPS URL
+      label: Webアプリ直リンク / Direct app HTTPS URL
+      description: 検索結果を押すと直接開く実際のアプリ / Opens the actual app, not a landing page
       placeholder: https://example.org/app/
     validations:
       required: true
+  - type: input
+    id: homepage
+    attributes:
+      label: トップページ / Homepage HTTPS URL
+      description: アプリと同じページの場合は同じURLでOK / May be the same as the app URL
+      placeholder: https://example.org/
+    validations:
+      required: true
+  - type: input
+    id: manual
+    attributes:
+      label: マニュアル・使い方 / Documentation HTTPS URL (optional)
+      description: トップページが説明を兼ねる場合は空欄でOK
   - type: textarea
     id: description
     attributes:
@@ -30,12 +44,18 @@ body:
   - type: input
     id: topics
     attributes:
-      label: ジャンル・キーワード / Categories and keywords
+      label: ジャンル・キーワード / Categories and keywords (optional)
       placeholder: CAD, engineering, education
   - type: checkboxes
     id: confirmation
     attributes:
-      label: 確認 / Confirmation
+      label: 掲載基準の確認 / Listing requirements
       options:
-        - label: 公開されているWebアプリの掲載申請です / This is a publicly available web app.
+        - label: ブラウザ内で実際に利用でき、単なる広告・紹介・ダウンロード誘導ではありません / Actually usable in a browser, not a promotional or download-only page.
+          required: true
+        - label: 不正なソフト、フィッシング、強制ダウンロード、悪質な誘導はありません / No malicious software, phishing, forced downloads or deceptive redirects.
+          required: true
+        - label: 広告が主目的ではなく、アプリ利用を妨げる過剰な広告はありません / Ads are not the main purpose and do not obstruct use.
+          required: true
+        - label: 権利侵害やその他の悪質な内容はなく、公開後も掲載見直しを受けることを了承します / No abusive or infringing content; listings remain subject to review.
           required: true

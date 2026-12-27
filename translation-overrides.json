@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "apps": {
+    "saarmesh-bot/meshcore-webapp": {
+      "description": {
+        "original": "Meshcore Webapp by SaarMesh.de – Browser-App für MeshCore-Companions per USB, Bluetooth oder TCP/WiFi: Chat mit Übersetzung, Live-Traffic, Karte, Repeater-Admin, Telemetrie und Trace-Route. Eine HTML-Datei, kein Server, als App installierba",
+        "source": "de",
+        "ja": "SaarMesh.deによるMeshCoreウェブアプリ。USB、Bluetooth、TCP/Wi-FiでMeshCoreコンパニオンに接続し、翻訳付きチャット、通信状況、地図、リピーター管理、テレメトリー、経路追跡が利用できます。HTMLファイル1つで動作し、サーバー不要。アプリとしてインストール可能。",
+        "en": "MeshCore Web app by SaarMesh.de for MeshCore companions over USB, Bluetooth or TCP/Wi-Fi: chat with translation, live traffic, map, repeater administration, telemetry and trace routes. A single HTML file, no server, installable as an app.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "pexa420/precrtano": {
+      "description": {
+        "original": "🏷️ Da li je akcija stvarno akcija? Proverava popuste u srpskim supermarketima prema zvaničnim cenovnicima: istorija cene, gde je korpa najjeftinija i provera fiskalnog računa preko QR koda.",
+        "source": "sr",
+        "ja": "その値引きは本当にお得？セルビアのスーパーの公式価格表に基づいて割引を確認します。価格履歴、買い物かごが最も安い店舗、QRコードによるレシートの確認ができます。",
+        "en": "Is that discount really a discount? Checks Serbian supermarket discounts against official price lists: price history, cheapest shopping basket, and fiscal receipt verification by QR code.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "kaancetin3141/cubiq": {
+      "description": {
+        "original": "Cubiq — premium blok bulmaca (port 3005) | Vanilla JS · PWA · Bun + PostgreSQL liderlik tablosu | cubiq.gncinc.online",
+        "source": "tr",
+        "ja": "Cubiq — プレミアムブロックパズル（ポート3005）。Vanilla JS、PWA、Bun＋PostgreSQLのランキング。cubiq.gncinc.online",
+        "en": "Cubiq — premium block puzzle (port 3005) | Vanilla JS · PWA · Bun + PostgreSQL leaderboard | cubiq.gncinc.online",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "catseye-eve/catseye": {
+      "excerpt": {
+        "original": "See New Eden Differently.",
+        "source": "en",
+        "ja": "ニューエデンを違った視点で見よう。",
+        "en": "See New Eden Differently.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "calgas/workforce": {
+      "excerpt": {
+        "original": "CALGAS Capacitors (CALGAS Mobility Pvt. Ltd.), Navsari, Gujarat.",
+        "source": "en",
+        "ja": "CALGAS Capacitors（CALGAS Mobility Pvt. Ltd.）、グジャラート州ナブサリ。",
+        "en": "CALGAS Capacitors (CALGAS Mobility Pvt. Ltd.), Navsari, Gujarat.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "oscampo/a-cad": {
+      "description": {
+        "original": "A-CAD: CAD 2D paramétrico para iOS/Android y navegador: restricciones, cotas con fórmulas, cálculo en el dibujo y simulaciones gráficas de mecanismos.",
+        "source": "es",
+        "ja": "A-CADはiOS・Android・ブラウザ向けの2DパラメトリックCAD。拘束、数式による寸法設定、図面内での計算、機構のグラフィカルシミュレーションに対応します。",
+        "en": "A-CAD: parametric 2D CAD for iOS, Android and browsers, with constraints, formula-based dimensions, calculations in drawings and graphical mechanism simulations.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "A-CAD es un editor de dibujo 2D paramétrico para iOS, Android y el navegador. Sirve para croquis, geometría descriptiva, estática gráfica, mecanismos, piezas para corte láser, c…",
+        "source": "es",
+        "ja": "A-CADはiOS・Android・ブラウザ向けの2Dパラメトリック作図エディタです。スケッチ、画法幾何学、図式静力学、機構、レーザー切断用の部品などに利用できます。",
+        "en": "A-CAD is a parametric 2D drawing editor for iOS, Android and browsers, useful for sketches, descriptive geometry, graphical statics, mechanisms and laser-cut parts.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    }
+  }
+}

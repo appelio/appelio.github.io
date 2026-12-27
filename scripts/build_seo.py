@@ -8,7 +8,7 @@ import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlsplit
-from registered_apps import external_url, load_registered
+from registered_apps import external_url, load_registered, load_blocked, is_blocked
 
 BASE = "https://appelio.github.io"
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,13 +62,14 @@ def load_apps(catalog, seed):
     apps = []
     urls = set()
     registered = load_registered(ROOT / "registered-apps.json")
+    blocked = load_blocked(ROOT / "registered-apps.json")
     for a in [a for a in sources[0]["apps"] if not a.get("registered")] + [a for a in sources[1]["apps"] if a.get("known") and not a.get("registered")] + list(registered.values()):
         repo = a.get("repo", "")
         if not isinstance(repo, str) or not REPO.fullmatch(repo) or repo.split("/")[-1] in (".", ".."):
             continue
         key = repo.lower()
         url = a.get("url", "")
-        if key == "appelio/appelio.github.io" or key in seen or not (external_url(url) if a.get("registered") and key in registered else safe_url(url)) or url in urls:
+        if is_blocked(a,blocked) or key == "appelio/appelio.github.io" or key in seen or not (external_url(url) if a.get("registered") and key in registered else safe_url(url)) or url in urls:
             continue
         seen.add(key)
         urls.add(url)
@@ -76,7 +77,7 @@ def load_apps(catalog, seed):
         apps.append(dict(repo=repo, name=clean(a.get("name"), 120) or repo, url=url,
                          description=clean(a.get("description"), 240), excerpt=clean(a.get("excerpt"), 180),
                          topics=[clean(t, 60) for t in topics[:8] if isinstance(t, str)],
-                         translated=EN.get(key), registered=bool(a.get("registered"))))
+                         translated=EN.get(key), registered=bool(a.get("registered")), homepage=a.get("homepage",""), manual=a.get("manual","")))
     if not apps:
         raise ValueError("No valid apps in catalog")
     return sorted(apps, key=lambda a: (a["name"].casefold(), a["repo"].lower()))
@@ -142,6 +143,11 @@ def detail(a, lang, path, alts):
     if a["topics"]:
         body += f'<p><small>{u["topics"]}: {esc(" · ".join(a["topics"]))}</small></p>'
     source_link = "" if a["registered"] else f'<a href="https://github.com/{esc(a["repo"])}">{u["source"]}</a>'
+    if a["registered"]:
+        for field, label in (("homepage", "トップページ" if lang=="ja" else "Homepage"), ("manual", "使い方・マニュアル" if lang=="ja" else "Manual")):
+            value=a[field]
+            if external_url(value) and value!=a["url"] and (field!="manual" or value!=a["homepage"]):
+                source_link += f'<a href="{esc(value)}" rel="nofollow noopener">{label}</a>' 
     body += f'<div class="links"><a class="launch" href="{esc(a["url"])}" rel="nofollow noopener">{u["launch"]} ↗</a>{source_link}</div></article>' 
     title = a["name"] + (" – Webアプリ" if lang == "ja" else " – web app")
     return document(lang, path, title, desc or a["excerpt"] or a["name"], body, alts, indexable(a))
@@ -151,6 +157,17 @@ def build(out, catalog, seed):
     out.mkdir(parents=True, exist_ok=True)
     apps = load_apps(catalog, seed)
     entries = {"/": {}}
+    submit_body = """<h1>Webアプリ掲載申請</h1><p>掲載は無料。GitHub Pages以外のWebアプリも申請できます。アプリ直リンク、トップページ、説明、任意のマニュアルURLを用意してください。同じURLでも構いません。</p>
+<article><h2>掲載基準</h2><ul>
+<li><strong>実在・動作</strong>：公開HTTPSでブラウザ内の機能が使えること。</li>
+<li><strong>目的</strong>：単なる宣伝、リンク集、ダウンロード誘導ではないこと。</li>
+<li><strong>危険性</strong>：不正ソフト、フィッシング、強制ダウンロード、悪質な誘導や警告がないこと。</li>
+<li><strong>広告</strong>：過剰な広告や操作を妨げる広告がないこと。</li>
+<li><strong>その他</strong>：権利侵害や詐欺など悪質な問題がないこと。すべての登録URLを確認します。</li>
+</ul><p>申請後、運営が独立して確認します。確認困難な場合は保留、基準を満たさない場合は不掲載。掲載後に問題が判明した場合は除外します。審査は安全性を保証するものではありません。</p>
+<a class="launch" href="https://github.com/appelio/appelio.github.io/issues/new?template=app-registration.yml">掲載申請へ / Submit a web app</a><p><small>申請にはGitHubアカウントが必要です。閲覧・掲載は無料です。</small></p></article>"""
+    put(out,"/submit/",document("ja","/submit/","Webアプリ掲載申請","Appelioの掲載基準と無料掲載申請。",submit_body))
+    entries["/submit/"]={}
     directories = {"ja": "/apps/", "en": "/en/apps/", "x-default": "/apps/"}
     for lang in UI:
         u = UI[lang]
@@ -183,9 +200,29 @@ def build(out, catalog, seed):
     for name in ("index.html", "search.js", "seed-catalog.json", "manifest.webmanifest",
                  "appelio-icon-192.png", "appelio-icon-512.png", "appelio-maskable-512.png"):
         shutil.copyfile(ROOT / name, out / name)
+    registry=ROOT / "registered-apps.json"
+    approved=load_registered(registry)
+    blocked=load_blocked(registry)
+    def filter_snapshot(data):
+        kept, remap=[],{}
+        for i,a in enumerate(data["apps"]):
+            if is_blocked(a,blocked): continue
+            if a.get("registered"):
+                current=approved.get(a.get("repo","").lower())
+                if not current or a.get("url")!=current["url"] or a.get("description")!=current["description"]: continue
+                a={**a,**current}
+            remap[i]=len(kept);kept.append(a)
+        def postings(index):
+            return {term: mapped for term,ids in index.items() if (mapped := [remap[i] for i in ids if i in remap])}
+        data={**data,"apps":kept}
+        if isinstance(data.get("index"),dict):data["index"]=postings(data["index"])
+        return data,postings
+    def dump(data): return json.dumps(data,ensure_ascii=False,separators=(",",":"))
+    seed_data,_=filter_snapshot(json.loads(seed.read_text(encoding="utf-8")))
+    put(out,"/seed-catalog.json",dump(seed_data))
     # Serve a consistent snapshot from Pages itself, without depending on
     # raw.githubusercontent.com during a visitor's search.
-    snapshot = json.loads(catalog.read_text(encoding="utf-8"))
+    snapshot, remap_postings = filter_snapshot(json.loads(catalog.read_text(encoding="utf-8")))
     if snapshot.get("shards") == 64:
         files = [catalog.parent / f"terms-{i:02d}.json" for i in range(64)]
         # A production catalog must have all matching shards. Allow the local
@@ -195,15 +232,25 @@ def build(out, catalog, seed):
                 shard = json.loads(f.read_text(encoding="utf-8"))
                 if shard.get("updated") != snapshot.get("updated") or not isinstance(shard.get("terms"), dict):
                     raise ValueError(f"Mismatched search shard: {f.name}")
-                put(out, "/catalog-data/" + f.name, f.read_text(encoding="utf-8"))
-            put(out, "/catalog-data/catalog.json", catalog.read_text(encoding="utf-8"))
+                shard["terms"]=remap_postings(shard["terms"])
+                put(out, "/catalog-data/" + f.name, dump(shard))
+            put(out, "/catalog-data/catalog.json", dump(snapshot))
         elif catalog.name == "catalog.json":
             raise ValueError("Production search catalog is missing index shards")
     elif isinstance(snapshot.get("index"), dict):
-        put(out, "/catalog-data/catalog.json", catalog.read_text(encoding="utf-8"))
+        put(out, "/catalog-data/catalog.json", dump(snapshot))
     cache = catalog.parent / "translations.json"
     if cache.is_file():
-        put(out, "/catalog-data/translations.json", cache.read_text(encoding="utf-8"))
+        translations=json.loads(cache.read_text(encoding="utf-8"))
+        overrides=json.loads((ROOT/"translation-overrides.json").read_text(encoding="utf-8"))
+        for a in snapshot["apps"]:
+            key=a["repo"].lower()
+            for field,record in overrides.get("apps",{}).get(key,{}).items():
+                if record.get("original")==a.get(field):
+                    translations["apps"].setdefault(key,{})[field]={**translations["apps"].get(key,{}).get(field,{}),**record}
+        listing_keys={a["repo"].lower() for a in snapshot["apps"]}
+        translations["apps"]={key:record for key,record in translations["apps"].items() if key in listing_keys}
+        put(out, "/catalog-data/translations.json",dump(translations))
     # Preserve Google Search Console HTML verification files if added later.
     for verification in ROOT.glob("google*.html"):
         if re.fullmatch(r"google[a-f0-9]+\.html", verification.name):

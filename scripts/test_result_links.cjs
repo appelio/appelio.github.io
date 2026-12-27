@@ -28,3 +28,17 @@ assert.equal(links.children.length,1);assert.equal(links.children[0].href,"https
 assert.equal(readme.children[1].tag,"a");assert.equal(readme.children[1].href,url);
 for(const a of [icon,main,links.children[0],readme.children[1]]){assert.equal(a.target,"_blank");assert.equal(a.rel,"noopener noreferrer")}
 console.log("Direct app links, translation disclosure and separate source link passed");
+vm.runInContext(`
+const external={repo:"external/demo",registered:true,reviewed:true,name:"External",url:"https://example.org/app/",homepage:"https://example.org/",manual:"https://example.org/manual/",description:"Descrição"};
+acceptTranslations({schema:1,apps:{"external/demo":{description:{original:external.description,source:"pt",ja:"説明"}}}});
+addCard(external);
+addCard({...external,reviewed:false});
+`,ctx);
+assert.equal(cards.children.length,2);
+const [,externalBody]=cards.children[1].children;
+assert.equal(externalBody.children[0].href,"https://example.org/app/");
+assert.match(externalBody.children[1].children[0].textContent,/ポルトガル語/);
+assert.doesNotMatch(externalBody.children[1].children[0].textContent,/説明原文/);
+const extraLinks=externalBody.children[3].children;
+assert.deepEqual(extraLinks.map(a=>a.href),["https://example.org/","https://example.org/manual/"]);
+console.log("Approved external direct link, homepage, manual and source language passed");
