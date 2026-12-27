@@ -123,7 +123,7 @@ function burst(x,y,strength=10){
  if(!canAnimate()||!Number.isFinite(x)||!Number.isFinite(y))return;
  const layer=$("magic-layer");
  while(layer.children.length>65)layer.firstElementChild.remove();
- const colors=["#ffe3a0","#fff5d6","#d4a6ff","#edcbff"],symbols=["✦","✧","·","✦"];
+ const colors=["#bc862b","#dfbb66","#9169c6","#b3a0d2"],symbols=["✦","✧","·","✦"];
  for(let i=0;i<strength;i++){
   const p=node("span","magic-particle",symbols[i%symbols.length]),angle=(i/strength)*Math.PI*2+Math.random()*.4,d=24+Math.random()*54;
   p.style.setProperty("--x",x+"px");p.style.setProperty("--y",y+"px");
