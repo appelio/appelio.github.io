@@ -1,5 +1,14 @@
 {
   "schema": 2,
   "apps": [],
-  "blocked": []
+  "blocked": [
+    {
+      "repo": "uowyeasin-cyber/AmalnamaForever",
+      "reason": "宗教活動・礼拝支援を主目的とするため掲載範囲外（危険性の判定ではない）"
+    },
+    {
+      "repo": "MalekMahmouda/salahnest",
+      "reason": "宗教活動・礼拝支援を主目的とするため掲載範囲外（危険性の判定ではない）"
+    }
+  ]
 }

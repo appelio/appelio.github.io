@@ -23,6 +23,14 @@ class RegistryTests(unittest.TestCase):
             self.assertTrue(is_blocked(row,load_blocked(path)))
             app["review"]["reputation_check"]="pending";save([app])
             with self.assertRaises(ValueError):load_registered(path)
+    def test_editorial_scope(self):
+        self.assertTrue(is_blocked({"name":"Prayer tool","description":"Prayer times and Qibla","topics":["prayer-times"]},(set(),set())))
+        for app in [
+            {"name":"History of architecture","description":"Historical prayer times and mosque architecture","topics":["prayer-times"]},
+            {"name":"History reader","description":"Religious history and Quran manuscripts","topics":["history"]},
+            {"name":"General calendar","description":"Personal events and prayer times","topics":["calendar"]},
+            {"name":"Chess","description":"Game by a religious community","topics":["game"]},
+        ]: self.assertFalse(is_blocked(app,(set(),set())))
     def test_url(self):
         for v in ["http://example.org","https://127.0.0.1","https://localhost","https://my.local","https://user@example.org","https://example.org:8080","javascript:alert(1)"]:
             self.assertFalse(external_url(v),v)
@@ -35,3 +43,4 @@ class RegistryTests(unittest.TestCase):
         self.assertIsNone(classify(html.replace("<main",'<script src="https://pagead2.googlesyndication.com/ad.js"></script>'+'<ins class="adsbygoogle"></ins>'*4+'<main'),r))
 
 if __name__ == "__main__": unittest.main()
+

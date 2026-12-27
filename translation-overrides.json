@@ -89,6 +89,549 @@
         ],
         "manual": true
       }
+    },
+    "bikelogger/bikelogger.github.io": {
+      "excerpt": {
+        "original": "Experimental motorcycle lean angle and GPS logger. The initial language follows browser preferences, with US English as the fallback. No account or tracking SDK. Basemap tiles a…",
+        "source": "en",
+        "ja": "バイクのバンク角とGPSを記録する実験的なロガー。初期言語はブラウザの設定に従い、対応しない場合は米国英語になります。アカウントも追跡用SDKも不要です。",
+        "en": "Experimental motorcycle lean angle and GPS logger. The initial language follows browser preferences, with US English as the fallback. No account or tracking SDK. Basemap tiles a…",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "escalc/escalc.github.io": {
+      "excerpt": {
+        "original": "Multilingual voice calculator and unit converter. Open   without registration or ads.",
+        "source": "en",
+        "ja": "多言語音声電卓と単位換算ツール。登録も広告もなく利用できます。",
+        "en": "Multilingual voice calculator and unit converter. Open   without registration or ads.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "tangency-labs/solidcraft": {
+      "excerpt": {
+        "original": "Open-source parametric 3D CAD for Windows, macOS, Linux and the web.",
+        "source": "en",
+        "ja": "Windows、macOS、Linux、Web対応のオープンソースのパラメトリック3D CAD。",
+        "en": "Open-source parametric 3D CAD for Windows, macOS, Linux and the web.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "ajayramxai/75-hard-tracker": {
+      "description": {
+        "original": "A clean 75 Hard challenge tracker — daily checklist, progress synced across devices.",
+        "source": "en",
+        "ja": "75 Hardチャレンジの進捗管理。毎日のチェックリストと端末間の進捗同期に対応。",
+        "en": "A clean 75 Hard challenge tracker — daily checklist, progress synced across devices.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "A clean, mobile-first tracker for the 75 Hard challenge: the 7 daily tasks, a 75-day calendar, streaks, water and",
+        "source": "en",
+        "ja": "スマホ向けの75 Hardチャレンジ管理ツール。毎日の7項目、75日間のカレンダー、連続達成日数、水分摂取などを管理できます。",
+        "en": "A clean, mobile-first tracker for the 75 Hard challenge: the 7 daily tasks, a 75-day calendar, streaks, water and",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "wbmaker2/english-diary-coach": {
+      "description": {
+        "original": "하루 3문장 영어일기를 문장별로 첨삭하고 오류 패턴을 모아 보여주는 백엔드 없는 영어 쓰기 코치 (PWA)",
+        "source": "ko",
+        "ja": "毎日3文の英語日記を添削し、間違いの傾向をまとめて表示する、サーバー不要の英作文コーチ（PWA）。",
+        "en": "A serverless English writing coach (PWA) that corrects three diary sentences a day and summarizes error patterns.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "하루 3문장 영어일기를 쓰면 문장마다 자연스러운 표현·이유·대안을 제시하고, 자주 틀리는 문법 패턴을 모아 보여주는 백엔드 없는 정적 웹 앱(PWA) 입니다.",
+        "source": "ko",
+        "ja": "毎日3文の英語日記を書くと、文ごとに自然な表現・修正理由・別の表現を提案し、よく間違える文法の傾向をまとめて表示します。サーバー不要の静的Webアプリ（PWA）です。",
+        "en": "Write three English diary sentences daily to receive natural expressions, explanations and alternatives for each sentence, plus a summary of common grammar mistakes. A static web app (PWA) with no backend.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "artemchik103/animetop": {
+      "description": {
+        "original": "Honest CQI v1.4: cross-platform anime ranking audit (MAL, AniList, Bangumi, AniDB, Filmarks, 549 LLM-ABSA balanced_v2, 15 collections / 579 anime)",
+        "source": "en",
+        "ja": "複数のアニメ情報サイトのランキングを比較・検証するHonest CQI v1.4。15のコレクション、579作品を対象としています。",
+        "en": "Honest CQI v1.4: cross-platform anime ranking audit (MAL, AniList, Bangumi, AniDB, Filmarks, 549 LLM-ABSA balanced_v2, 15 collections / 579 anime)",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Онлайн-демо (GitHub Pages):",
+        "source": "ru",
+        "ja": "オンラインデモ（GitHub Pages）：",
+        "en": "Online demo (GitHub Pages):",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "fschmutz/arcade-games": {
+      "description": {
+        "original": "Snake, Pac-Man and a car racing game in the browser. Zero dependencies, offline-ready. Lino from Marrakech.",
+        "source": "en",
+        "ja": "ブラウザでスネーク、パックマン、カーレースを遊べます。外部ライブラリ不要でオフライン対応。マラケシュのLinoによる作品。",
+        "en": "Snake, Pac-Man and a car racing game in the browser. Zero dependencies, offline-ready. Lino from Marrakech.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Snake, Pac-Man, a car racing game and Breakout, playable in the browser on desktop and mobile, even offline.",
+        "source": "en",
+        "ja": "スネーク、パックマン、カーレース、ブロック崩し。PC・スマホのブラウザで、オフラインでも遊べます。",
+        "en": "Snake, Pac-Man, a car racing game and Breakout, playable in the browser on desktop and mobile, even offline.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "mrnednick/arcade": {
+      "description": {
+        "original": "Free browser games — no ads, no sign-up, works offline. Snake, Tetris, Minesweeper, Sudoku and Memory.",
+        "source": "en",
+        "ja": "無料のブラウザゲーム集。広告・登録なし、オフライン対応。スネーク、テトリス、マインスイーパー、数独、神経衰弱。",
+        "en": "Free browser games — no ads, no sign-up, works offline. Snake, Tetris, Minesweeper, Sudoku and Memory.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Free browser games — no ads, no sign-up, works offline.",
+        "source": "en",
+        "ja": "無料のブラウザゲーム。広告・登録なし、オフラインでも遊べます。",
+        "en": "Free browser games — no ads, no sign-up, works offline.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "lutiy-dev/archviz-prompt-dictionary-builder": {
+      "description": {
+        "original": "ARCHVIZ Prompt Studio — bilingual prompt dictionary and structured composer for controlled AI-assisted architectural visualization. Experimental v0.1.",
+        "source": "en",
+        "ja": "建築ビジュアライゼーション向けのAIプロンプト作成ツール。2言語のプロンプト辞書と構造化エディタを備えた実験版v0.1。",
+        "en": "ARCHVIZ Prompt Studio — bilingual prompt dictionary and structured composer for controlled AI-assisted architectural visualization. Experimental v0.1.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Bilingual structured prompt composer for controlled AI-assisted architectural visualization.",
+        "source": "en",
+        "ja": "AIを活用した建築ビジュアライゼーション向けの2言語対応・構造化プロンプト作成ツール。",
+        "en": "Bilingual structured prompt composer for controlled AI-assisted architectural visualization.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "kollektionhannemann/artcraft-parity": {
+      "description": {
+        "original": "ArtCraft Tracker: live dashboard of how ready the open-source Craft apps (PhotoCraft, VectorCraft, FilmCraft…) are vs Photoshop, Illustrator, Premiere Pro, Excel, AutoCAD. Parity, activity, releases.",
+        "source": "en",
+        "ja": "オープンソースのCraft系アプリとPhotoshop、Illustrator、Premiere Pro、Excel、AutoCADなどの機能の充実度を比較するダッシュボード。活動状況やリリースも確認できます。",
+        "en": "ArtCraft Tracker: live dashboard of how ready the open-source Craft apps (PhotoCraft, VectorCraft, FilmCraft…) are vs Photoshop, Illustrator, Premiere Pro, Excel, AutoCAD. Parity, activity, releases.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "How ready is each Craft app for real work, and how fast is it moving?",
+        "source": "en",
+        "ja": "各Craftアプリが実際の作業にどの程度使えるか、開発がどのくらい進んでいるかを確認できます。",
+        "en": "How ready is each Craft app for real work, and how fast is it moving?",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "thenauan/audiobook-player": {
+      "description": {
+        "original": "🎧 Listen to your audiobooks with synced text, on the web, the phone (PWA) or the desktop. Part of the Studio family.",
+        "source": "en",
+        "ja": "テキストを同期表示しながらオーディオブックを聴けるプレーヤー。Web、スマホ（PWA）、PC対応。Studioシリーズの一つ。",
+        "en": "🎧 Listen to your audiobooks with synced text, on the web, the phone (PWA) or the desktop. Part of the Studio family.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Reprodutor de audiobooks moderno e elegante. Funciona no navegador, pode ser instalado como app no celular (PWA) e tem versão para computador que roda offline, com instaladores …",
+        "source": "pt",
+        "ja": "オーディオブックプレーヤー。ブラウザで動作し、スマホにPWAとしてインストールできます。オフラインで動くPC版もあります。",
+        "en": "A modern audiobook player. Runs in the browser, can be installed on mobile as a PWA, and has an offline desktop version with installers.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "anisanis-b/az400-flashcards": {
+      "description": {
+        "original": "185 cartes de révision en français pour l'AZ-400 (Microsoft DevOps Engineer Expert) : 43 pièges d'examen, GitHub et Azure DevOps côte à côte, PWA hors ligne, gratuit et open source",
+        "source": "fr",
+        "ja": "Microsoft AZ-400（DevOps Engineer Expert）試験対策用のフランス語フラッシュカード185枚。43の試験の落とし穴、GitHubとAzure DevOpsの比較。無料・オープンソースでオフライン対応。",
+        "en": "185 French revision cards for AZ-400 (Microsoft DevOps Engineer Expert): 43 exam pitfalls, GitHub and Azure DevOps side by side, free open-source offline PWA.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "201 flashcards en français pour préparer la certification Microsoft AZ-400 (DevOps Engineer Expert), organisées selon les 5 domaines officiels de l'examen, dont 42 pièges issus …",
+        "source": "fr",
+        "ja": "Microsoft AZ-400資格対策のフランス語フラッシュカード201枚。公式の5分野別に整理され、42のひっかけ問題も含まれます。",
+        "en": "201 French flashcards for Microsoft AZ-400 certification, organized by the five official domains, including 42 exam pitfalls.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "darkangeldaoud/badgequest-offline": {
+      "description": {
+        "original": "Guide hors ligne pour obtenir les badges GitHub honnêtement : étapes, commandes prêtes à copier et suivi de ta progression.",
+        "source": "fr",
+        "ja": "GitHubのバッジを正規の方法で取得するためのオフラインガイド。手順、コピーできるコマンド、進捗確認を収録。",
+        "en": "An offline guide to earning GitHub badges honestly: steps, copy-ready commands and progress tracking.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "▶ Ouvrir l'application   ·  Guide des badges  ·  Contribuer",
+        "source": "fr",
+        "ja": "アプリを開く・バッジガイド・貢献する",
+        "en": "Open the app · Badge guide · Contribute",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "as76/siteassistant": {
+      "description": {
+        "original": "Open-source site management for construction and industrial sites: tasks, verification, WBS, progress, deviations, hours, cost impacts, reports. Offline-first for field work: tasks and site diary work without a connection. Self-hosted PWA.",
+        "source": "en",
+        "ja": "建設・工業現場向けのオープンソース管理ツール。タスク、検査、WBS、進捗、逸脱、作業時間、コストへの影響、報告書を管理。通信なしでも現場日誌やタスクが使えるセルフホスト型PWA。",
+        "en": "Open-source site management for construction and industrial sites: tasks, verification, WBS, progress, deviations, hours, cost impacts, reports. Offline-first for field work: tasks and site diary work without a connection. Self-hosted PWA.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Built on site. For people working on site.",
+        "source": "en",
+        "ja": "現場で開発された、現場作業者のためのツール。",
+        "en": "Built on site. For people working on site.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "rektor-jg/blobback-app": {
+      "description": {
+        "original": "BLOBBACK: mobile game prototype (installable PWA). Playable build.",
+        "source": "en",
+        "ja": "BLOBBACK：スマホ向けゲームの試作版。PWAとしてインストールでき、実際に遊べます。",
+        "en": "BLOBBACK: mobile game prototype (installable PWA). Playable build.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Zbudowany prototyp gry (PWA):",
+        "source": "pl",
+        "ja": "ゲームの試作版（PWA）：",
+        "en": "Built game prototype (PWA):",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "sahiljangra12/blue-jay-buddy": {
+      "description": {
+        "original": "No-login student hub for the Johns Hopkins Homewood campus: classes, deadlines, shuttles, dining and events. Independent student project.",
+        "source": "en",
+        "ja": "ジョンズ・ホプキンズ大学ホームウッドキャンパスの学生向け情報ツール。授業、締切、シャトルバス、食事、イベントを確認。ログイン不要の独立した学生プロジェクト。",
+        "en": "No-login student hub for the Johns Hopkins Homewood campus: classes, deadlines, shuttles, dining and events. Independent student project.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Blue Jay Buddy is now part of Green Jays, one app for Johns Hopkins campus life and sustainability. Code: jhu-sustainability-app.",
+        "source": "en",
+        "ja": "Blue Jay Buddyは現在、ジョンズ・ホプキンズ大学のキャンパス生活と持続可能性を扱うGreen Jaysの一部です。コード：jhu-sustainability-app。",
+        "en": "Blue Jay Buddy is now part of Green Jays, one app for Johns Hopkins campus life and sustainability. Code: jhu-sustainability-app.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "projetoindustrial/caderno": {
+      "description": {
+        "original": "Caderno — 61 módulos de cálculo de processo e hidráulica industrial, offline (PWA). Ferramenta didática.",
+        "source": "pt",
+        "ja": "Caderno：プロセス計算と工業用油圧の61種類の計算モジュールを備えた学習ツール。オフライン対応のPWA。",
+        "en": "Caderno — 61 process and industrial hydraulics calculation modules, offline (PWA). Educational tool.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "61 módulos de cálculo de processo e hidráulica industrial, direto no celular e offline (PWA). Ferramenta didática.",
+        "source": "pt",
+        "ja": "プロセス計算と工業用油圧の61種類の計算モジュールをスマホで利用できる学習ツール。オフライン対応（PWA）。",
+        "en": "61 process and industrial hydraulics calculation modules, directly on mobile and offline (PWA). Educational tool.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "bigbangnet/time-corp-schedule": {
+      "description": {
+        "original": "Work hours calculator (French interface)",
+        "source": "en",
+        "ja": "勤務時間計算ツール（フランス語UI）。",
+        "en": "Work hours calculator (French interface)",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Petite application pour calculer ses heures de travail de la semaine et voir s'il atteint son objectif. Elle fonctionne sans Internet et s'installe sur le téléphone comme une vr…",
+        "source": "fr",
+        "ja": "1週間の勤務時間を計算し、目標に達したか確認する小さなアプリです。インターネットなしで動作し、スマホにインストールできます。",
+        "en": "A small app to calculate weekly working hours and see whether you meet your target. Works offline and can be installed on a phone.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "dikeshuprety-lab/chronos": {
+      "description": {
+        "original": "Minimalist, keyboard-first timer, workout tracker and progress journal. No account, works offline.",
+        "source": "en",
+        "ja": "キーボード操作を重視したシンプルなタイマー、トレーニング記録・進捗日誌。アカウント不要、オフライン対応。",
+        "en": "Minimalist, keyboard-first timer, workout tracker and progress journal. No account, works offline.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Turn time into measurable progress.",
+        "source": "en",
+        "ja": "時間を測定できる進捗に変えましょう。",
+        "en": "Turn time into measurable progress.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "getclausery/getclausery.github.io": {
+      "description": {
+        "original": "Free Word templates (NDAs, invoices, leases, contracts, HR letters) and browser-only document automation. Nothing is uploaded; works offline.",
+        "source": "en",
+        "ja": "秘密保持契約、請求書、賃貸契約、人事関連文書などの無料Wordテンプレートと、ブラウザ内で完結する文書作成自動化ツール。アップロード不要、オフライン対応。",
+        "en": "Free Word templates (NDAs, invoices, leases, contracts, HR letters) and browser-only document automation. Nothing is uploaded; works offline.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Invoices, quotes and receipts in Word, with the maths done for you.",
+        "source": "en",
+        "ja": "計算も自動で行うWord形式の請求書、見積書、領収書。",
+        "en": "Invoices, quotes and receipts in Word, with the maths done for you.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "skallerup/cm0102-reborn": {
+      "description": {
+        "original": "Championship Manager 01/02 genfødt – fodboldmanager i browseren med 20.000 rigtige spillere (PWA, dansk/engelsk)",
+        "source": "da",
+        "ja": "Championship Manager 01/02が復活。実在する2万人の選手を収録したブラウザのサッカー監督ゲーム（PWA、デンマーク語・英語）。",
+        "en": "Championship Manager 01/02 reborn — browser football management with 20,000 real players (PWA, Danish/English).",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "CM Reborn er et moderne fodboldmanagerspil inspireret af de klassiske Championship Manager-spil – med mange nye idéer oveni. Spillet kører i browseren som PWA og virker derfor o…",
+        "source": "da",
+        "ja": "歴代Championship Managerに着想を得た現代的なサッカー監督ゲーム。新しいアイデアを取り入れ、ブラウザでPWAとして動きます。",
+        "en": "CM Reborn is a modern football management game inspired by classic Championship Manager games, with many new ideas. It runs in the browser as a PWA.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "paul-18/coachloop": {
+      "description": {
+        "original": "A local-first training PWA for strength, cardio, and conditioning. Log workouts, track progress, and exchange plans with your preferred AI coach through FITLOG.",
+        "source": "en",
+        "ja": "筋力・有酸素・コンディショニング向けの端末内データ優先型トレーニングPWA。運動の記録、進捗確認、FITLOGを通じたAIコーチとのプラン交換に対応。",
+        "en": "A local-first training PWA for strength, cardio, and conditioning. Log workouts, track progress, and exchange plans with your preferred AI coach through FITLOG.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "A private training log that works with any AI coach.",
+        "source": "en",
+        "ja": "好きなAIコーチと連携できるプライベートなトレーニング日誌。",
+        "en": "A private training log that works with any AI coach.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "elsewhere-s0ph/colophon": {
+      "description": {
+        "original": "Free EPUB editor that runs in your browser, even offline: metadata, cover, style, table of contents, spell check and accessibility. Your books never leave your device. Installable PWA, also as an Android app",
+        "source": "en",
+        "ja": "ブラウザ内で使える無料EPUB編集ツール。オフラインでメタデータ、表紙、スタイル、目次、スペルチェック、アクセシビリティを編集できます。本は端末外へ送られません。PWAとAndroidアプリにも対応。",
+        "en": "Free EPUB editor that runs in your browser, even offline: metadata, cover, style, table of contents, spell check and accessibility. Your books never leave your device. Installable PWA, also as an Android app",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Edit and convert your EPUB books right in the browser.",
+        "source": "en",
+        "ja": "ブラウザでEPUB書籍を直接編集・変換できます。",
+        "en": "Edit and convert your EPUB books right in the browser.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
+    },
+    "basil-as/color-lines-98": {
+      "description": {
+        "original": "Color Lines (Lines 98): the classic ball puzzle. Web PWA + Android, 12 looks incl. the 1992 DOS original, modes, daily challenge, English/Russian, offline.",
+        "source": "en",
+        "ja": "定番のボールパズルColor Lines（Lines 98）。Web PWAとAndroid対応。1992年のDOS版を含む12種類の外観、各種モード、日替わりチャレンジ、英語・ロシア語、オフライン対応。",
+        "en": "Color Lines (Lines 98): the classic ball puzzle. Web PWA + Android, 12 looks incl. the 1992 DOS original, modes, daily challenge, English/Russian, offline.",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      },
+      "excerpt": {
+        "original": "Color Lines (also known as Lines 98) is a modern port of the classic puzzle: a web version that runs in any browser",
+        "source": "en",
+        "ja": "定番パズルColor Lines（Lines 98）の現代版。どのブラウザでも遊べます。",
+        "en": "Color Lines (also known as Lines 98) is a modern port of the classic puzzle: a web version that runs in any browser",
+        "done": [
+          "en",
+          "ja"
+        ],
+        "manual": true
+      }
     }
   }
 }

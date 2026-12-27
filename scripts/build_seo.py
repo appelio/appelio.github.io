@@ -161,6 +161,7 @@ def build(out, catalog, seed):
 <article><h2>掲載基準</h2><ul>
 <li><strong>実在・動作</strong>：公開HTTPSでブラウザ内の機能が使えること。</li>
 <li><strong>目的</strong>：単なる宣伝、リンク集、ダウンロード誘導ではないこと。</li>
+<li><strong>掲載範囲</strong>：ゲーム、学習、技術、生活など、ブラウザで楽しめる・役立つアプリを中心に掲載。礼拝・宗教活動・布教を主目的とするアプリは掲載対象外です。文化・歴史・学術・一般用途は宗教に触れていても対象外とはしません。</li>
 <li><strong>危険性</strong>：不正ソフト、フィッシング、強制ダウンロード、悪質な誘導や警告がないこと。</li>
 <li><strong>広告</strong>：過剰な広告や操作を妨げる広告がないこと。</li>
 <li><strong>その他</strong>：権利侵害や詐欺など悪質な問題がないこと。すべての登録URLを確認します。</li>
@@ -289,3 +290,4 @@ if __name__ == "__main__":
     if args.out.exists() and any(args.out.iterdir()):
         parser.error("--out must be a new or empty directory")
     build(args.out, args.catalog, ROOT / "seed-catalog.json")
+

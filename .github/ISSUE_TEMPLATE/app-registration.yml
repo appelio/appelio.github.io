@@ -53,9 +53,12 @@ body:
       options:
         - label: ブラウザ内で実際に利用でき、単なる広告・紹介・ダウンロード誘導ではありません / Actually usable in a browser, not a promotional or download-only page.
           required: true
+        - label: 礼拝・宗教活動・布教を主目的とするアプリではありません（文化・歴史・学術・一般用途を除外しません） / Not primarily for religious practice or proselytizing; cultural, historical, academic and general-purpose apps are eligible.
+          required: true
         - label: 不正なソフト、フィッシング、強制ダウンロード、悪質な誘導はありません / No malicious software, phishing, forced downloads or deceptive redirects.
           required: true
         - label: 広告が主目的ではなく、アプリ利用を妨げる過剰な広告はありません / Ads are not the main purpose and do not obstruct use.
           required: true
         - label: 権利侵害やその他の悪質な内容はなく、公開後も掲載見直しを受けることを了承します / No abusive or infringing content; listings remain subject to review.
           required: true
+

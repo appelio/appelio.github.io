@@ -37,9 +37,20 @@ def load_blocked(path):
         if u: urls.add(u.rstrip("/"))
     return repos,urls
 
+# Editorial scope, not a judgment about a person, faith, or site safety.
+# Match only focused app topics AND explicit practice-oriented features.
+PRACTICE_TOPICS = {"prayer-times","prayer-app","adhan","azan","qibla","islamic-app","bible-app","devotional","rosary","worship-app","religious-practice","puja-app"}
+PRACTICE_FEATURE = re.compile(r"\b(?:prayer times?|prayer (?:tracker|reminder|calendar|app)|adhan|azan|qibla|daily devotionals?|worship (?:planner|app|service)|rosary (?:prayer|app|tracker)|puja (?:reminder|app))\b|礼拝時刻|お祈りの時間|祈祷リマインダー|기도 시간", re.I)
+EDUCATIONAL_CONTEXT = re.compile(r"\b(?:history|historical|museum|academic|research|comparative religion|architecture|art history|linguistic|language learning)\b|歴史|研究|博物館|建築|語学", re.I)
+
+def religious_practice_app(app):
+    topics = {t.lower().replace("_","-") for t in (app.get("topics") or []) if isinstance(t,str)}
+    purpose = " ".join(str(app.get(f,"")) for f in ("name","description"))
+    return bool(topics & PRACTICE_TOPICS and PRACTICE_FEATURE.search(purpose) and not EDUCATIONAL_CONTEXT.search(purpose))
+
 def is_blocked(app, blocked):
     repos, urls = blocked
-    return str(app.get("repo","")).lower() in repos or str(app.get("url","")).rstrip("/") in urls
+    return str(app.get("repo","")).lower() in repos or str(app.get("url","")).rstrip("/") in urls or religious_practice_app(app)
 
 def load_registered(path):
     data = registry_data(path)
@@ -74,3 +85,4 @@ def load_registered(path):
         if not is_blocked(record,blocked): out[repo] = record
         urls.add(url)
     return out
+
