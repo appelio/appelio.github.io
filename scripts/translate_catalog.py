@@ -3,6 +3,7 @@
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -10,6 +11,7 @@ from pathlib import Path
 TARGETS = ("ja", "en")
 FIELDS = ("description", "excerpt")
 SCHEMA = 1
+ENGINE_REVISION = "argos-1.11-short-text-v1"
 REPO = re.compile(r"[a-z0-9-]+/[a-z0-9_.-]+", re.I | re.ASCII)
 # Explicit language aliases; Argos generally uses two-letter codes.
 ALIASES = {"zh-cn": "zh", "zh-tw": "zt", "zh": "zh", "pt-br": "pt"}
@@ -35,6 +37,9 @@ def source_lang(text, hint=""):
 
 class Argos:
     def __init__(self):
+        # Metadata is at most 240/180 characters. Avoid the legacy Stanza
+        # sentence splitter (incompatible with current PyTorch safe loading).
+        os.environ.setdefault("ARGOS_CHUNK_TYPE", "NONE")
         from argostranslate import package
         self.package = package
         package.update_package_index()
@@ -89,7 +94,7 @@ def pending(record):
 def update(catalog, prior, engine, detect=source_lang, limit=24, seconds=600):
     if catalog.get("schema") != 1 or not isinstance(catalog.get("apps"), list):
         raise ValueError("Invalid catalog")
-    if prior.get("schema") != SCHEMA:
+    if prior.get("schema") != SCHEMA or prior.get("engine") != ENGINE_REVISION:
         prior = {"schema": SCHEMA, "apps": {}}
     old = prior.get("apps", {})
     out = {}
@@ -159,7 +164,7 @@ def update(catalog, prior, engine, detect=source_lang, limit=24, seconds=600):
     # Don't rewrite timestamps solely because the workflow runs.
     print(f"Apps: {len(out)}, translated fields this run: {done_count}, "
           f"remaining apps: {sum(any(pending(r) for r in fs.values()) for fs in out.values())}", flush=True)
-    return {"schema": SCHEMA, "apps": out}
+    return {"schema": SCHEMA, "engine": ENGINE_REVISION, "apps": out}
 
 
 def main():
@@ -171,6 +176,8 @@ def main():
     old = read_json(args.output, {})
     catalog = read_json(args.catalog, {})
     result = update(catalog, old, Argos(), limit=max(0, min(100, args.limit)))
+    if not any(r.get(target) for fields in result["apps"].values() for r in fields.values() for target in TARGETS):
+        raise RuntimeError("No translations produced; retaining previous cache")
     if result != old:
         tmp = args.output.with_suffix(".tmp")
         tmp.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

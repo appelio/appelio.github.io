@@ -60,6 +60,7 @@ jobs:
       - name: Translate new or changed descriptions
         env:
           ARGOS_DEVICE_TYPE: cpu
+          ARGOS_CHUNK_TYPE: "NONE"
           OMP_NUM_THREADS: '2'
         run: python3 source/scripts/translate_catalog.py --catalog data/catalog.json --output data/translations.json
       - name: Publish translation cache
