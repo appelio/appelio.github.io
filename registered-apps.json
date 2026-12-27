@@ -1,6 +1,36 @@
 {
   "schema": 2,
-  "apps": [],
+  "apps": [
+    {
+      "id": "pc98ish",
+      "status": "approved",
+      "name": "PC98ish",
+      "url": "https://pc98ish.github.io/",
+      "homepage": "https://pc98ish.github.io/",
+      "manual": "https://pc98ish.github.io/#about",
+      "description": "スマホやPCのブラウザでPC-98のレトロゲームやDOSソフトを楽しめるエミュレーター。LZH・ZIP・ディスクイメージを端末内で登録し、内蔵FreeDOSとタッチキーで起動。",
+      "topics": [
+        "game",
+        "retro-game",
+        "emulator",
+        "pc-98",
+        "dos",
+        "pwa",
+        "archive"
+      ],
+      "review": {
+        "url_reachable": "pass",
+        "browser_function": "pass",
+        "not_promotion": "pass",
+        "reputation_check": "pass",
+        "advertising": "pass",
+        "other_abuse": "pass",
+        "links_checked": "pass",
+        "date": "2026-12-27",
+        "evidence": "公開版0.1.15をChromeで確認。Number Dashの起動および右キーで00→01を実測。トップ・アプリ・使い方は同一HTTPSサイトで到達可。広告・警告・不審な誘導なし。Google Safe BrowsingはNo available data（安全保証ではない）。公開リポジトリpc98ish/pc98ish.github.ioの実装および成功済み公開テストも確認し、現時点で危険な兆候を認めず。歴史的ゲームは配布元への案内と利用者自身のファイル登録方式。"
+      }
+    }
+  ],
   "blocked": [
     {
       "repo": "uowyeasin-cyber/AmalnamaForever",
